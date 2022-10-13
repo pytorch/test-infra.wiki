@@ -4,6 +4,8 @@ For most PyTorch developers we build and test our projects on Linux using both C
 
 # Usage
 
+For up to date arguments you can use please reference [`linux_job.yml`](https://github.com/pytorch/test-infra/blob/main/.github/workflows/linux_job.yml)
+
 ## Simple (cpu)
 ```yaml
 name: Test build/test linux cpu
