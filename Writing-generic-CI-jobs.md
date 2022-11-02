@@ -2,7 +2,7 @@
 
 For most PyTorch developers we build and test our projects on Linux using both CPUs and GPUs. Unfortunately the process of setting up machines / workflows to run both of these successfully is sometimes a process with lots of boiler plate. Fortunately we've built a generic solution that should allow you to focus on writing good tests / automation and not have to worry about the overhead of maintaining the infrastructure code to set up your runners!
 
-# Usage
+# Usage (linux)
 
 For up to date arguments you can use please reference [`linux_job.yml`](https://github.com/pytorch/test-infra/blob/main/.github/workflows/linux_job.yml)
 
