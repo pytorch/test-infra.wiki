@@ -84,6 +84,17 @@ The `pytorch/test-infra` repo contains a workflow that generates a build matrix 
 
 ### Calling the base workflow
 
+In this step, we call one of the 6 base workflows with some inputs. The exact inputs you need to provide will vary by the exact base workflow you're calling. You can click on the links to those workflows above to view the detailed list of expected inputs, default values, and explanations. Here are a few of the key inputs to keep in mind:
+
+* `repository`: the name of your repository
+* `pre-script`: a bash script that defines steps that you want to run pre-build. For example, installing a set of dependencies could go here
+* `post-script`: a bash script that defines steps that you want to run post-build
+* `smoke-test-script`: a Python script that tests the health of your built binary. If no script is provided, we will just check if the import works
+* `package-name`: the name of your base python module. For example, `torchvision` or `torchtext`
+* `conda-package-directory`: (Conda-only) the directory where your `meta.yaml` file lives
+* `runner-type`: (Mac-only) the type of Mac runner to use. Use `macos-12` for x86 MacOS or `macos-m1-12` for Arm64 MacOS
+
+For successful uploads, you must provide secrets as well. For conda builds, you will need to pass `CONDA_PYTORCHBOT_TOKEN`, while wheels builds will need `AWS_PYTORCH_UPLOADER_ACCESS_KEY_ID` and `AWS_PYTORCH_UPLOADER_SECRET_ACCESS_KEY` to push binaries to download.pytorch.org.
 
 
 
