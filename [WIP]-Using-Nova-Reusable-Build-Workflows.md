@@ -2,7 +2,7 @@ Creating your own pipelines for building and distributing binaries from scratch 
 
 ## Quick Start
 
-Let's say you want to distribute Python Wheels for Linux systems for your package. Create a file called `.github/workflows/build-wheels-linux.yml` in your repo. Add the following to the file, and we'll walk through the changes you must make: 
+Let's say you want to distribute Python Wheels for Linux systems for your package. Create a file called `.github/workflows/build-wheels-linux.yml` in your repo. Add the following to the file, and change the fields marked TODO for your use-case: 
 
 ```yaml
 name: Build Linux Wheels
@@ -59,6 +59,8 @@ jobs:
 
 And that's it! Every time a push is done to your repo's nightly branch, this will build, verify, and upload nightlies to download.pytorch.org. Every time a push is done to your release candidate branches, the same workflow will be run. And official releases will also be done via this workflow.
 
+TODO(osalpekar): remove the matrix part to make this even simpler.
+
 ## How It Works
 
 We have 6 "base" workflows in `pytorch/test-infra` that take care of most of the logic for creating and uploading binaries. The workflows cover the set `{Linux, MacOS, Windows} x {Wheels, Conda}`:
@@ -80,7 +82,10 @@ The fields you define in the `on:` section of the yaml config determine which tr
 
 ### Generate the Build Matrix
 
-The `pytorch/test-infra` repo contains a workflow that generates a build matrix based on provided inputs. For example, you'll typically want to support various Python Versions, GPU architectures, etc. This build matrix enumerates all of these configurations that we will build your binaries with. There are 3 key inputs you provide the build matrix generation job: os, package-type, and with-cuda. The os is the Operating System you want these binaries to support. The package-type is either wheel or conda (the package you are building). with-cuda toggles whether  you need to build separate binaries with GPU support. If not, you can set with-cuda to disable.
+The `pytorch/test-infra` repo contains a workflow that generates a build matrix based on provided inputs. For example, you'll typically want to support various Python Versions, GPU architectures, etc. This build matrix enumerates all of these configurations that we will build your binaries with. There are 3 key inputs you provide the build matrix generation job: 
+* `os`: the Operating System you want these binaries to support
+* `package-type`: either `wheel` or `conda` (the package you are building)
+* `with-cuda`: toggles whether  you need to build separate binaries with GPU support. Default is `enable`, set to `disable` if dedicated CUDA builds are not required.
 
 ### Calling the base workflow
 
