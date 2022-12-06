@@ -2,7 +2,7 @@ Creating your own pipelines for building and distributing binaries from scratch 
 
 ## Quick Start
 
-Let's say you want to distribute Python Wheels for Linux systems for your package. Create a file called `.github/workflows/build-wheels-linux.yml` in your repo. Add the following to the file, and change the fields marked TODO for your use-case: 
+Let's say you want to distribute Python Wheels for Linux systems for your package. Create a file called `.github/workflows/build-wheels-linux.yml` in your repo. Add the following to the file, and change the fields marked `TODO` for your use-case: 
 
 ```yaml
 name: Build Linux Wheels
