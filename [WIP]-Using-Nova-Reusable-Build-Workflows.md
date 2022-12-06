@@ -62,12 +62,12 @@ And that's it! Every time a push is done to your repo's nightly branch, this wil
 ## How It Works
 
 We have 6 "base" workflows in `pytorch/test-infra` that take care of most of the logic for creating and uploading binaries. The workflows cover the set `{Linux, MacOS, Windows} x {Wheels, Conda}`:
-* build_wheels_linux.yml
-* build_wheels_macos.yml
-* build_wheels_windows.yml
-* build_conda_linux.yml
-* build_conda_macos.yml
-* build_conda_windows.yml
+* [build_wheels_linux.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_wheels_linux.yml)
+* [build_wheels_macos.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_wheels_macos.yml)
+* [build_wheels_windows.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_wheels_windows.yml)
+* [build_conda_linux.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_conda_linux.yml)
+* [build_conda_macos.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_conda_macos.yml)
+* [build_conda_windows.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_conda_windows.yml)
 
 To run these workflows, you need to write a "caller" workflow in your repo. It is best to have a separate caller workflow for each base workflow you want to call. Each caller workflow does 3 things:
 1. Configure Triggers (when should build workflow should be run?)
