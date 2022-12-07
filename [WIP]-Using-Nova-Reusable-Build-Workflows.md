@@ -25,32 +25,23 @@ jobs:
       with-cuda: disable
   build:
     needs: generate-matrix
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-            # TODO #1: Enter the name of your repo
-          - repository: <Your_Organization_Name/Your_Repo_Name>
-            # TODO #2: Have custom build steps before building the wheel? Pass the path to the shell script with those steps below.
-            pre-script: <Your_Custom_Pre_Build_Script>
-            # TODO #3: Same as above, but post-build steps. If you have none, just use "".
-            post-script: <Your_Custom_Post_Build_Script>
-            # TODO #4: Want to verify the correctness of your binaries before distributing them? Add custom python smoke tests below.
-            smoke-test-script: <Your_Smoke_Tests>
-            # TODO #5: Enter the name of your python package below. (for example, torchvision)
-            package-name: torchtext
     name: ${{ matrix.repository }}
     uses: pytorch/test-infra/.github/workflows/build_wheels_linux.yml@main
     with:
-      repository: ${{ matrix.repository }}
+      # TODO #1: Enter the name of your repo
+      repository: <Your_Organization_Name/Your_Repo_Name>
       ref: ""
+      # TODO #2: Have custom build steps before building the wheel? Pass the path to the shell script with those steps below.
+      pre-script: <path/to/your/Custom_Pre_Build_Script.sh>
+      # TODO #3: Same as above, but post-build steps. If you have none, just use "".
+      post-script: <path/to/your/Custom_Post_Build_Script.sh>
+      # TODO #4: Want to verify the correctness of your binaries before distributing them? Add custom python smoke tests below.
+      smoke-test-script: <path/to/your/Smoke_Tests.py>
+      # TODO #5: Enter the name of your python package below. (for example, torchvision)
+      package-name: <Your_Python_Package_Name>
       test-infra-repository: pytorch/test-infra
       test-infra-ref: main
       build-matrix: ${{ needs.generate-matrix.outputs.matrix }}
-      pre-script: ${{ matrix.pre-script }}
-      post-script: ${{ matrix.post-script }}
-      package-name: ${{ matrix.package-name }}
-      smoke-test-script: ${{ matrix.smoke-test-script }}
       trigger-event: ${{ github.event_name }}
     secrets:
       AWS_PYTORCH_UPLOADER_ACCESS_KEY_ID: ${{ secrets.AWS_PYTORCH_UPLOADER_ACCESS_KEY_ID }}
