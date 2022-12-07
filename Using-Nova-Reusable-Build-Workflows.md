@@ -60,21 +60,44 @@ We have 6 "base" workflows in `pytorch/test-infra` that take care of most of the
 * [build_conda_macos.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_conda_macos.yml)
 * [build_conda_windows.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_conda_windows.yml)
 
-To run these workflows, you need to write a "caller" workflow in your repo. It is best to have a separate caller workflow for each base workflow you want to call. Each caller workflow does 3 things:
+To run these workflows, you need to write a "caller" workflow in the `.github/workflows/` directory of your repo. It is best to have a separate caller workflow for each base workflow you want to call. Each caller workflow does 3 things:
 1. Configure Triggers (when should build workflow should be run?)
 2. Generate the Build Matrix
 3. Calls the base workflow
 
 ### Configure Triggers
 
-The fields you define in the `on:` section of the yaml config determine which triggers your workflow runs after. This part is vanilla GitHub Actions, so this should be a good reference: [Triggering a Workflow](https://docs.github.com/en/actions/using-workflows/triggering-a-workflow). Generally you want your workflows to run on pushes to nightly and release candidate branches, so you can list those branches under the `push:` field. Additionally, you may want these jobs triggered on PR's, so add the `pull_request:` field.
+The fields you define in the `on:` section of the yaml config determine which triggers your workflow runs after. This part is vanilla GitHub Actions, so this should be a good reference: [Triggering a Workflow](https://docs.github.com/en/actions/using-workflows/triggering-a-workflow). Generally you want your workflows to run on pushes to nightly and release candidate branches, so you can list those branches under the `push:` field. Additionally, you may want these jobs triggered on PR's, so add the `pull_request:` field. Lastly, it's nice to be able to manually trigger your workflow from the GitHub UI. To enable this, add the `workflow_dispatch:` trigger. Your `on:` section may end up looking something like this:
+
+```yaml
+on:
+  pull_request:
+  push:
+    branches:
+      - nightly
+  workflow_dispatch:
+```
 
 ### Generate the Build Matrix
 
-The `pytorch/test-infra` repo contains a workflow that generates a build matrix based on provided inputs. For example, you'll typically want to support various Python Versions, GPU architectures, etc. This build matrix enumerates all of these configurations that we will build your binaries with. There are 3 key inputs you provide the build matrix generation job: 
+The `pytorch/test-infra` repo contains a workflow called [`generate_binary_build_matrix.yml`](https://github.com/pytorch/test-infra/blob/main/.github/workflows/generate_binary_build_matrix.yml) that generates a build matrix based on provided inputs. For example, you'll typically want to support various Python Versions, GPU architectures, etc. This build matrix enumerates all of these configurations that you want your binaries to be built with. You can click on the link above to view the full list of inputs to the build matrix generation job, but these are the main inputs you'll likely need to set: 
 * `os`: the Operating System you want these binaries to support
 * `package-type`: either `wheel` or `conda` (the package you are building)
-* `with-cuda`: toggles whether  you need to build separate binaries with GPU support. Default is `enable`, set to `disable` if dedicated CUDA builds are not required.
+* `with-cuda`: toggles whether you need to build separate binaries with GPU support. Default is `enable`, set to `disable` if dedicated CUDA builds are not required.
+
+The call to generate the build matrix should be its own job in the `jobs:` section of your caller. It may look something like this:
+
+```
+jobs:
+  generate-matrix:
+    uses: pytorch/test-infra/.github/workflows/generate_binary_build_matrix.yml@main
+    with:
+      package-type: wheel
+      os: linux
+      test-infra-repository: pytorch/test-infra
+      test-infra-ref: main
+      with-cuda: disable
+```
 
 ### Calling the base workflow
 
@@ -88,7 +111,30 @@ In this step, we call one of the 6 base workflows with some inputs. The exact in
 * `conda-package-directory`: (Conda-only) the directory where your `meta.yaml` file lives
 * `runner-type`: (Mac-only) the type of Mac runner to use. Use `macos-12` for x86 MacOS or `macos-m1-12` for Arm64 MacOS
 
-For successful uploads, you must provide secrets as well. For conda builds, you will need to pass `CONDA_PYTORCHBOT_TOKEN`, while wheels builds will need `AWS_PYTORCH_UPLOADER_ACCESS_KEY_ID` and `AWS_PYTORCH_UPLOADER_SECRET_ACCESS_KEY` to push binaries to download.pytorch.org.
+To upload you binaries to appropriate distribution channels, you must provide secrets as well. For conda builds, you will need to pass `CONDA_PYTORCHBOT_TOKEN`, while wheels builds will need `AWS_PYTORCH_UPLOADER_ACCESS_KEY_ID` and `AWS_PYTORCH_UPLOADER_SECRET_ACCESS_KEY` to push binaries to download.pytorch.org.
+
+You must add the call to the base workflow as another job after the `generate-matrix` job in the `jobs:` section. It may look as follows:
+
+```
+  build:
+    needs: generate-matrix
+    name: ${{ matrix.repository }}
+    uses: pytorch/test-infra/.github/workflows/build_wheels_linux.yml@main
+    with:
+      repository: pytorch/vision
+      ref: ""
+      pre-script: packaging/pre_build_script.sh
+      post-script: packaging/post_build_script.sh
+      smoke-test-script: tests/smoke_test.py
+      package-name: torchvision
+      test-infra-repository: pytorch/test-infra
+      test-infra-ref: main
+      build-matrix: ${{ needs.generate-matrix.outputs.matrix }}
+      trigger-event: ${{ github.event_name }}
+    secrets:
+      AWS_PYTORCH_UPLOADER_ACCESS_KEY_ID: ${{ secrets.AWS_PYTORCH_UPLOADER_ACCESS_KEY_ID }}
+      AWS_PYTORCH_UPLOADER_SECRET_ACCESS_KEY: ${{ secrets.AWS_PYTORCH_UPLOADER_SECRET_ACCESS_KEY }}
+```
 
 ## Examples
 
