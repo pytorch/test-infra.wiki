@@ -87,7 +87,7 @@ The `pytorch/test-infra` repo contains a workflow called [`generate_binary_build
 
 The call to generate the build matrix should be its own job in the `jobs:` section of your caller. It may look something like this:
 
-```
+```yaml
 jobs:
   generate-matrix:
     uses: pytorch/test-infra/.github/workflows/generate_binary_build_matrix.yml@main
@@ -115,7 +115,7 @@ To upload you binaries to appropriate distribution channels, you must provide se
 
 You must add the call to the base workflow as another job after the `generate-matrix` job in the `jobs:` section. It may look as follows:
 
-```
+```yaml
   build:
     needs: generate-matrix
     name: ${{ matrix.repository }}
