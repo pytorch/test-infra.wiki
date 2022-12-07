@@ -50,8 +50,6 @@ jobs:
 
 And that's it! Every time a push is done to your repo's nightly branch, this will build, verify, and upload nightlies to download.pytorch.org. Every time a push is done to your release candidate branches, the same workflow will be run. And official releases will also be done via this workflow.
 
-TODO(osalpekar): remove the matrix part to make this even simpler.
-
 ## How It Works
 
 We have 6 "base" workflows in `pytorch/test-infra` that take care of most of the logic for creating and uploading binaries. The workflows cover the set `{Linux, MacOS, Windows} x {Wheels, Conda}`:
