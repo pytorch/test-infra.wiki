@@ -60,6 +60,8 @@ We have 6 "base" workflows in `pytorch/test-infra` that take care of most of the
 * [build_conda_macos.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_conda_macos.yml)
 * [build_conda_windows.yml](https://github.com/pytorch/test-infra/blob/main/.github/workflows/build_conda_windows.yml)
 
+Note that Linux/Mac workflows are used to publish nightlies whereas Windows workflows are still under development.
+
 To run these workflows, you need to write a "caller" workflow in the `.github/workflows/` directory of your repo. It is best to have a separate caller workflow for each base workflow you want to call. Each caller workflow does 3 things:
 1. Configure Triggers (when should build workflow should be run?)
 2. Generate the Build Matrix
