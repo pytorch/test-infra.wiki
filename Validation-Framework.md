@@ -104,34 +104,10 @@ with_cuda: enable/disable This is optional parameter to include cuda builds
 Following is [validate_binaries.sh](https://github.com/pytorch/text/edit/main/.github/scripts/validate_binaries.sh) from TorchText repo:
 
 ```
-#!/usr/bin/env bash
-set -ex
-
-if [[ ${TARGET_OS} == 'windows' ]]; then
-    source /c/Jenkins/Miniconda3/etc/profile.d/conda.sh
+if [[ ${MATRIX_PACKAGE_TYPE} = "conda" ]]; then
+    conda install -y torchtext -c ${PYTORCH_CONDA_CHANNEL}
 else
-    eval "$(conda shell.bash hook)"
-fi
-
-conda create -y -n ${ENV_NAME} python=${DESIRED_PYTHON} numpy
-conda activate ${ENV_NAME}
-export CONDA_CHANNEL="pytorch"
-export PIP_DOWNLOAD_URL="https://download.pytorch.org/whl/cpu"
-export TEXT_PIP_PREFIX=""
-
-if [[ ${CHANNEL} = 'nightly' ]]; then
-    export TEXT_PIP_PREFIX="--pre"
-    export PIP_DOWNLOAD_URL="https://download.pytorch.org/whl/nightly/cpu"
-    export CONDA_CHANNEL="pytorch-nightly"
-elif [[ ${CHANNEL} = 'test' ]]; then
-    export PIP_DOWNLOAD_URL="https://download.pytorch.org/whl/test/cpu"
-    export CONDA_CHANNEL="pytorch-test"
-fi
-
-if [[ ${PACKAGE_TYPE} = 'conda' ]]; then
-    conda install -y torchtext pytorch -c ${CONDA_CHANNEL}
-else
-    pip install ${TEXT_PIP_PREFIX} torchtext torch --extra-index-url ${PIP_DOWNLOAD_URL}
+    pip install ${PYTORCH_PIP_PREFIX} torchtext --extra-index-url ${PYTORCH_PIP_DOWNLOAD_URL}
 fi
 
 python  ./test/smoke_tests/smoke_tests.py
