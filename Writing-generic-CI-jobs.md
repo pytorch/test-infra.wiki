@@ -4,7 +4,7 @@ For most PyTorch developers we build and test our projects on Linux using both C
 
 # Usage (linux)
 
-For up to date arguments you can use please reference [`linux_job.yml`](https://github.com/pytorch/test-infra/blob/main/.github/workflows/linux_job.yml). The list of available runners can be found in this [`scale_config.yml`](https://github.com/pytorch/test-infra/blob/main/.github/scale-config.yml) file
+For up to date arguments you can use please reference [`linux_job.yml`](https://github.com/pytorch/test-infra/blob/main/.github/workflows/linux_job.yml). The list of available runners can be found in this [`scale_config.yml`](https://github.com/pytorch/test-infra/blob/main/.github/scale-config.yml) file.
 
 ## Simple (cpu)
 ```yaml
