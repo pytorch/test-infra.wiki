@@ -106,6 +106,7 @@ By default all secrets are exported and available, if you rather only limit the 
       gpu-arch-version: ""
       script: |
         [[ "${SECRET_NOT_A_SECRET_USED_FOR_TESTING}" == "ASDF" ]] || exit 1
+```
 
 # Usage (windows)
 
