@@ -83,6 +83,30 @@ jobs:
         make test
 ```
 
+## Secrets
+We added support for secrets in reusable workflows. This is accomplished by exporting the secrets and providing them as environment variables. The variables in the environment follow the following formatting:
+
+```
+re.sub(r'[^a-zA-Z0-9_]', '', f'SECRET_{x.upper()}'.replace('-', '_'))
+```
+
+By default all secrets are exported and available, if you rather only limit the available secrets (recommended) you can do this by setting the  `secrets-env` workflow input with the secrets space separated, such as:
+
+```
+  test-secrets-filter-var:
+    uses: ./.github/workflows/linux_job.yml
+    secrets: inherit
+    with:
+      job-name: "test-secrets-filter-var"
+      runner: linux.2xlarge
+      secrets-env: "NOT_A_SECRET_USED_FOR_TESTING"
+      test-infra-repository: ${{ github.repository }}
+      test-infra-ref: ${{ github.ref }}
+      gpu-arch-type: cpu
+      gpu-arch-version: ""
+      script: |
+        [[ "${SECRET_NOT_A_SECRET_USED_FOR_TESTING}" == "ASDF" ]] || exit 1
+
 # Usage (windows)
 
 For up to date arguments you can use please reference [`windows_job.yml`](https://github.com/pytorch/test-infra/blob/main/.github/workflows/windows_job.yml)
