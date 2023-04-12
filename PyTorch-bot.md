@@ -32,3 +32,10 @@ on:
 As names of the rules are frequently changed, bot will not assign a tag unless it's listed in the `pytorch-probot.yaml` via `ciflow_push_tags` property. 
 Following script can be used to extract known labels from workflows and add them to the config file:
 https://github.com/pytorch/pytorch/blob/master/.github/scripts/collect_ciflow_labels.py
+
+## Enable Dr. CI for new repo
+
+To enable Dr. CI for the new repo, you need two things to be done:
+1. Contact the [PyTorch DevX team](https://fb.workplace.com/groups/807199250440942/) to enable CI/CD workflow data to be sent to Rockset.
+2. Contact the [PyTorch Release Engineering](https://fb.workplace.com/groups/465492038704671) team to enable Dr. CI for the particular repository.
+
