@@ -138,6 +138,22 @@ You must add the call to the base workflow as another job after the `generate-ma
       AWS_PYTORCH_UPLOADER_SECRET_ACCESS_KEY: ${{ secrets.AWS_PYTORCH_UPLOADER_SECRET_ACCESS_KEY }}
 ```
 
+## Enable document preview on the HUD
+
+To enable docs preview on the HUD, you need to do two things:
+1. Use the default [linux job](https://github.com/pytorch/test-infra/blob/main/.github/workflows/linux_job.yml) to compile the documentation. This part can be done in different ways, depending on the project.
+2. Copy the docs preview to the specific RUNNER_DOCS_DIR directory. The S3 path will look like this: `pytorch/{REPO_NAME}/{PULL_REQUEST_NUMBER}`. Here is an example of the workflow upload job:
+
+```yaml
+upload-docs:
+    uses: pytorch/test-infra/.github/workflows/linux_job.yml@main
+    with:
+      runner: linux.2xlarge
+      script: |
+        echo "hello" > "${RUNNER_DOCS_DIR}/index.html"
+
+```
+
 ## Examples
 
 Nova Workflows are now used by `torchvision`, `torchtext`, `torchrec`, (WIP) `torchaudio` for binary builds. For reference, all of torchvision's caller workflows can be found here: https://github.com/pytorch/vision/tree/main/.github/workflows. The Nova binary build workflows are named `build-*.yml`.
