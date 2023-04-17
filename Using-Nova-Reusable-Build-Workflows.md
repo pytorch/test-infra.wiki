@@ -159,7 +159,11 @@ upload-docs:
 Nova Workflows are now used by `torchvision`, `torchtext`, `torchrec`, (WIP) `torchaudio` for binary builds. For reference, all of torchvision's caller workflows can be found here: https://github.com/pytorch/vision/tree/main/.github/workflows. The Nova binary build workflows are named `build-*.yml`.
 
 
+# Pull request builds
 
+Pull request builds are limited, _by default_, to only one version of Python since our CI data shows that failures in one version of Python typically strongly correlate with failures in other versions of Python.
+
+In order to bypass this limitation and test for all versions of Python you can add the `ciflow/binaries/all` label to your pull request and push a new commit in order to get testing for all versions of Python.
 
 
 
