@@ -18,4 +18,4 @@ The linter can be suppressed:
 
 When suppressed, the warnings turn into notifications.
 
-**Note**: Please don't suppress the linter if you are not absolutely sure that the API you're changing is not used (or that the error is a false positive). Instead, tag the PyTorch Dev Infra team or PyTorch Core engineers for help.
+**Note**: Please don't suppress the linter if you are not absolutely sure that the API you're changing is not used (or that the error is a false positive). Instead, tag the module owner for review or create a thread in the [BC-linter support group](https://github.com/pytorch/test-infra/discussions/categories/bc-linter-support).
