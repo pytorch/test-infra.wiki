@@ -1,4 +1,4 @@
-# BC Linter User Guide
+# User Guide
 
 ## Summary
 
