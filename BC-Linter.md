@@ -2,7 +2,7 @@
 
 ## Summary
 
-The BC Linter aims to reduce backward compatibility-breaking changes in the PyTorch codebase by detecting BC-breaking changes early (at PR time). The codebase is located [here](https://github.com/pytorch/test-infra/tree/main/tools/stronghold).
+The BC Linter aims to reduce backward compatibility-breaking changes in the PyTorch codebase by detecting BC-breaking changes early (at PR time). The linter codebase is located [here](https://github.com/pytorch/test-infra/tree/main/tools/stronghold).
 
 ## Engineering perspective
 
