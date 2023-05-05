@@ -2,7 +2,7 @@
 
 ## Summary
 
-The BC Linter aims to reduce backward compatibility-breaking changes in the PyTorch codebase by detecting BC-breaking changes early (at PR time).
+The BC Linter aims to reduce backward compatibility-breaking changes in the PyTorch codebase by detecting BC-breaking changes early (at PR time). The codebase is located [here](https://github.com/pytorch/test-infra/tree/main/tools/stronghold).
 
 ## Engineering perspective
 
@@ -19,3 +19,23 @@ The linter can be suppressed:
 When suppressed, the warnings turn into notifications.
 
 **Note**: Please don't suppress the linter if you are not absolutely sure that the API you're changing is not used (or that the error is a false positive). Instead, tag the module owner for review or create a thread in the [BC-linter support group](https://github.com/pytorch/test-infra/discussions/categories/bc-linter-support).
+
+
+# Integration
+
+To use the BC-linter action in your project, add the following step to your GitHub Actions workflow file:
+
+```yaml
+- name: Run BC Lint Action
+  uses: pytorch/test-infra/.github/actions/bc-lint@main
+  with:
+    repo: ${{ github.event.pull_request.head.repo.full_name }}
+    base_sha: ${{ github.event.pull_request.base.sha }}
+    head_sha: ${{ github.event.pull_request.head.sha }}
+    suppression: ${{ contains(github.event.pull_request.labels.*.name, 'suppress-api-compatibility-check') }}
+    docs_link: 'https://example.com/docs'
+```
+
+Specify the repository you want to check in your workflow, and `'https://example.com/docs'` with the actual link to the documentation.
+
+An example of the integration can be found [here](https://github.com/pytorch/pytorch/blob/main/.github/workflows/lint-bc.yml).
