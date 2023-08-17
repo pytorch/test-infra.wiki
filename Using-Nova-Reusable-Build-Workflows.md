@@ -22,22 +22,27 @@ jobs:
       os: linux
       test-infra-repository: pytorch/test-infra
       test-infra-ref: main
+      # TODO #1: Want to build with CUDA support? Enter "enable" or "disable".
       with-cuda: disable
+      # TODO #2: Want to build with RoCM support? Enter "enable" or "disable".
+      with-rocm: disable
+      # TODO #3: Want to build with CPU support? Enter "enable" or "disable".
+      with-cpu: disable
   build:
     needs: generate-matrix
     name: ${{ matrix.repository }}
     uses: pytorch/test-infra/.github/workflows/build_wheels_linux.yml@main
     with:
-      # TODO #1: Enter the name of your repo
+      # TODO #4: Enter the name of your repo
       repository: <Your_Organization_Name/Your_Repo_Name>
       ref: ""
-      # TODO #2: Have custom build steps before building the wheel? Pass the path to the shell script with those steps below.
+      # TODO #5: Have custom build steps before building the wheel? Pass the path to the shell script with those steps below.
       pre-script: <path/to/your/Custom_Pre_Build_Script.sh>
-      # TODO #3: Same as above, but post-build steps. If you have none, just use "".
+      # TODO #6: Same as above, but post-build steps. If you have none, just use "".
       post-script: <path/to/your/Custom_Post_Build_Script.sh>
-      # TODO #4: Want to verify the correctness of your binaries before distributing them? Add custom python smoke tests below.
+      # TODO #7: Want to verify the correctness of your binaries before distributing them? Add custom python smoke tests below.
       smoke-test-script: <path/to/your/Smoke_Tests.py>
-      # TODO #5: Enter the name of your python package below. (for example, torchvision)
+      # TODO #8: Enter the name of your python package below. (for example, torchvision)
       package-name: <Your_Python_Package_Name>
       test-infra-repository: pytorch/test-infra
       test-infra-ref: main
