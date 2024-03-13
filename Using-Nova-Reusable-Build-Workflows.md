@@ -171,4 +171,20 @@ Pull request builds are limited, _by default_, to only one version of Python sin
 In order to bypass this limitation and test for all versions of Python you can add the `ciflow/binaries/all` label to your pull request and push a new commit in order to get testing for all versions of Python.
 
 
+# Adding nightly trigger and permission to upload the binaries to PyTorch nightly
+
+After having the build workflows in place, the last step is to release the wheel starting with nightly releases so that people can start downloading it.  The recommend approach is to leverage PyTorch nightly channel to install the package, for example `pip install --pre YOUR_PACKAGE --index-url https://download.pytorch.org/whl/nightly/cpu`.  To achieve this, we need to do the following steps:
+
+1. Add `pytorchbot` account to your repo as a collaborator with write permission to the repo.  This is the one responsible to update the `nightly` branch everyday.
+2. Create an empty `nightly` branch on the repo if you haven't done that already.  Please remember to setup branch protection rule for `nightly` with write permission to the branch granted only to the `pytorchbot` from the previous step.
+```
+git switch --orphan nightly
+git commit --allow-empty -m "Initial commit on nightly"
+git push origin nightly
+```
+3. Reach out to PyTorch Dev Infra to help you setup a `pytorchbot-env` on your repo with the necessary credentials.
+4. Submit a PR to create a new [nightly trigger](https://github.com/pytorch/test-infra/blob/main/.github/workflows/trigger_nightly.yml) on test-infra.  For example, [#5003](https://github.com/pytorch/test-infra/pull/5003). Note that you could create `nightly` release from `main` or from your stable branch. For example, TorchVision uses `main` while PyTorch uses its stable branch `viable/strict`.
+5. [Internal] Submit a diff to grant the new workflow the permission to upload their artifacts, i.e. D54874599.  Once land, the permission will be granted after a few hours.
+
+
 
