@@ -171,7 +171,7 @@ Pull request builds are limited, _by default_, to only one version of Python sin
 In order to bypass this limitation and test for all versions of Python you can add the `ciflow/binaries/all` label to your pull request and push a new commit in order to get testing for all versions of Python.
 
 
-# Adding nightly trigger and permission to upload the binaries to PyTorch nightly
+# Setting up nightly trigger and permission to upload the binaries
 
 After having the build workflows in place, the last step is to release the wheel starting with nightly releases so that people can start downloading it.  The recommend approach is to leverage PyTorch nightly channel to install the package, for example `pip install --pre YOUR_PACKAGE --index-url https://download.pytorch.org/whl/nightly/cpu`.  To achieve this, we need to do the following steps:
 
