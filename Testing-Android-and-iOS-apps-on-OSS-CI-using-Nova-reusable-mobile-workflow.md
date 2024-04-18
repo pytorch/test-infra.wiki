@@ -8,6 +8,5 @@ With this new reusable workflow, devs now can:
 4. Debug hard-to-reproduce issues on devices that you don't have.
 4. Gather the results and share them with others via the familiar GitHub CI UX.
 
-# Quick Start
-
+## Quick Start
 TODO
