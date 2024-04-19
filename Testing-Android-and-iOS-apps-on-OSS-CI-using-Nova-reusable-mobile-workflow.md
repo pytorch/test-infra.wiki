@@ -237,7 +237,7 @@ Apple iPhone 11 PASSED with stats {'total': 3, 'passed': 3, 'failed': 0, 'warned
       Saving LOG ListArtifactType.log.json (MESSAGE_LOG) at https://gha-artifacts.s3.amazonaws.com/device_farm/8641760330/1/arn_aws_devicefarm_us-west-2_308535385114_artifact_02a2cf0f-6d9b-45ee-ba1a-a086587469e6_e67a66d2-4e66-4bb2-a6f1-bc8d3b24a529_00002_00002_00000_LOG_ListArtifactType.log.json
 ```
 
-Downloading the `Test_spec_output.txt` file to get output of the `xcodebuild test-without-building` command where we can see the tests are passing for CoreML, MPS, portable, and XNNPACK backends.
+From there, we can download the `Test_spec_output.txt` file to get output of the `xcodebuild test-without-building` command where we can see the tests are passing for CoreML, MPS, portable, and XNNPACK backends.
 
 ```
 Testing started
