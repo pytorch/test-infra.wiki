@@ -6,7 +6,7 @@ With this new reusable workflow, devs now can:
 2. Write and run tests remotely on those devices like how you run them locally with your own phones.
 3. Go beyond the emulator to stress test and benchmark your local LLM inference solutions on actual devices.  This helps accurately answer the questions about performance (how many token can be generated per second) and how much memory and power are needed.
 4. Debug hard-to-reproduce issues on devices that you don't have.
-4. Gather the results and share them via the familiar GitHub CI UX.
+5. Gather the results and share them via the familiar GitHub CI UX.
 
 ## Quick Start
 
@@ -20,6 +20,7 @@ Let's say you are integrating a new [ExecuTorch](https://github.com/pytorch/exec
 4. Prepare an optional zip archive of any data files you want to copy to the remote devices.  For example, this could contain the exported models themselves.
     1. On Android, the archive will be extracted to `/sdcard/` directory.
     2. On iOS, the files will be on the application sandbox.
+5. Take a look at the default test specification and customize one if necessary.
 
 ## Test specification
 
