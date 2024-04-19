@@ -21,6 +21,7 @@ Let's say you are integrating a new [ExecuTorch](https://github.com/pytorch/exec
     1. On Android, the archive will be extracted to `/sdcard/` directory.
     2. On iOS, the files will be on the application sandbox.
 5. Take a look at the default test specification and customize one if necessary.
+6. Finally, please reach out to PyTorch Dev Infra so that we can help setup the authentication from your repository to our infra, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/373
 
 ## Test specification
 
