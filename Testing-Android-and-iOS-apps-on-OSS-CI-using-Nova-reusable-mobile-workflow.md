@@ -1,31 +1,31 @@
-With the advent of new tools like [ExecuTorch](https://github.com/pytorch/executorch), it's now possible to run LLM inference locally on mobile devices using different models such as [llama2](https://huggingface.co/meta-llama/Llama-2-7b).  While it isn't hard to experiment with this new capability, test it out on your own devices, and see some results, it takes more efforts to automate this process and make it a part of the CI on various PyTorch-family repositories.  To solve this challenge, PyTorch Dev Infra team are launching a new Nova reusable mobile workflow to do the heavy lifting for you when it comes to testing your mobile apps.
+With the advent of new tools like [ExecuTorch](https://github.com/pytorch/executorch), it's now possible to run LLM inference locally for models such as [llama2](https://huggingface.co/meta-llama/Llama-2-7b) on mobile devices.  While it isn't hard to experiment with this new capability, test it out on your own devices, and see some results, it takes more efforts to automate this process and make it a part of the CI on various PyTorch-family repositories.  To solve this challenge, PyTorch Dev Infra team are launching a new Nova reusable mobile workflow to do the heavy lifting for you when it comes to testing your mobile apps.
 
 With this new reusable workflow, devs now can:
 
 1. Utilize our mobile infrastructure built on top of AWS Device Farm.  It offers a wide variety of [popular Android and iOS devices](https://aws.amazon.com/device-farm/device-list/) from phones to tablets.
-2. Write and run tests remotely on those devices like how you run them locally with your connected phones.
-3. Go beyond the emulator to stress test and benchmark your local LLM inference solutions on actual devices.  This helps accurately answer the questions on how many token the solution could process per second and how much memory and power it needs.
+2. Write and run tests remotely on those devices like how you run them locally with your own phones.
+3. Go beyond the emulator to stress test and benchmark your local LLM inference solutions on actual devices.  This helps accurately answer the questions about performance (how many token can be generated per second) and how much memory and power are needed.
 4. Debug hard-to-reproduce issues on devices that you don't have.
-4. Gather the results and share them with others via the familiar GitHub CI UX.
+4. Gather the results and share them via the familiar GitHub CI UX.
 
 ## Quick Start
 
 Let's say you are integrating a new [ExecuTorch](https://github.com/pytorch/executorch) backend which improves [llama2](https://huggingface.co/meta-llama/Llama-2-7b) inference performance.  You have already run some prompts to confirm that the token per second (TPS) is higher that what's reported in https://github.com/pytorch/executorch/tree/main/examples/models/llama2#performance.  The result looks good on your phones, so the next step is to confirm the value on CI.  To do that, you will need a few things:
 
-1. Decide on a group of devices you want to run the test.  Take Android as an example, you might want to run it on the recent Samsung Galaxy S2x.  Such a group of devices has already been created in our infra under the ARN `arn:aws:devicefarm:us-west-2:308535385114:devicepool:02a2cf0f-6d9b-45ee-ba1a-a086587469e6/e59f866a-30aa-4aa1-87b7-4510e5820dfa`.
+1. Decide on a group of devices you want to run the test.  Take Android as an example, you want to run it on similar Samsung Galaxy S2x devices.  In this case, this group of devices has already been created in our infra under the ARN `arn:aws:devicefarm:us-west-2:308535385114:devicepool:02a2cf0f-6d9b-45ee-ba1a-a086587469e6/e59f866a-30aa-4aa1-87b7-4510e5820dfa`.
 2. Build the app that you want to test.  It would be in the `.apk` format for Android and `.ipa` format for iOS.
-3. Prepare the test to run, we are supporting two types of tests at the moment:
+3. Prepare the test to run.  We are supporting two types of tests at the moment:
     1. Instrumented tests on Android https://developer.android.com/training/testing/instrumented-tests
     2. and XCTest on iOS https://developer.apple.com/documentation/xctest
-4. Prepare an optional zip archive of any data files you want to copy to the remote devices.  This usually contains the exported models themselves.
+4. Prepare an optional zip archive of any data files you want to copy to the remote devices.  For example, this could contain the exported models themselves.
     1. On Android, the archive will be extracted to `/sdcard/` directory.
     2. On iOS, the files will be on the application sandbox.
 
 ## Test specification
 
-After having these items ready, the next step is to take a minute a look at the test specification which codify how the test is run.  You probably could just use the default test spec that we provides, but knowing the steps would come in handy if you need to customize.  Here are some examples:
+After having these items ready, the next step is to take a look at the test specification that codifies how the test is run.  You probably could just use the default test spec that is provided, but knowing spec would come in handy if you need to customize it.  Here are some examples:
 
-1. The Android test spec for [ExecuTorch Llama app](https://github.com/pytorch/executorch/tree/main/examples/demo-apps/android/LlamaDemo) can be found in https://ossci-assets.s3.amazonaws.com/android-llama2-device-farm-test-spec.yml.  It prepares the required folder `/data/local/tmp/llama/` and copy the exported model `xnnpack_llama2.pte` together with the tokenizer `tokenizer.bin` there before running the test.  `$DEVICEFARM_DEVICE_UDID` is set by AWS Device Farm to be the target device, and the output will be available in `$DEVICEFARM_LOG_DIR/instrument.log`.
+1. The Android test spec for [ExecuTorch Llama app](https://github.com/pytorch/executorch/tree/main/examples/demo-apps/android/LlamaDemo) can be found at https://ossci-assets.s3.amazonaws.com/android-llama2-device-farm-test-spec.yml.  It prepares the folder `/data/local/tmp/llama/` and copies the exported model `xnnpack_llama2.pte` together with the tokenizer `tokenizer.bin` there before running the test.  `$DEVICEFARM_DEVICE_UDID` is an env variable set by AWS Device Farm to point to the target device, and the output will be written to `$DEVICEFARM_LOG_DIR/instrument.log`.
 
 ```
 ...
@@ -42,7 +42,7 @@ After having these items ready, the next step is to take a minute a look at the 
 ...
 ```
 
-2.  The generic iOS test spec used by [ExecuTorch iOS demo app](https://github.com/pytorch/executorch/tree/main/examples/demo-apps/apple_ios/ExecuTorchDemo) is at https://ossci-assets.s3.amazonaws.com/default-ios-device-farm-appium-test-spec.yml just invokes `xcodebuild test-without-building` on the target device.
+2.  The generic iOS test spec used by [ExecuTorch iOS demo app](https://github.com/pytorch/executorch/tree/main/examples/demo-apps/apple_ios/ExecuTorchDemo) is at https://ossci-assets.s3.amazonaws.com/default-ios-device-farm-appium-test-spec.yml where it just invokes `xcodebuild test-without-building` on the target device.
 
 ```
   test:
@@ -50,11 +50,11 @@ After having these items ready, the next step is to take a minute a look at the 
       - xcodebuild test-without-building -destination id=$DEVICEFARM_DEVICE_UDID -xctestrun $DEVICEFARM_TEST_PACKAGE_PATH/*.xctestrun  -derivedDataPath $DEVICEFARM_LOG_DIR
 ```
 
-If you have a custom test spec, you'll need to upload them somewhere downloadable by the workflow.
+Note that if you have a custom test spec, you'll need to upload them somewhere downloadable by the workflow. In these above examples, they are from `ossci-assets` S3 bucket owned by PyTorch Dev Infra, but other direct links are fine too.
 
 ## Example workflows
 
-Let's bring everything together and go through an actual example of https://github.com/pytorch/executorch/blob/main/.github/workflows/android.yml.
+Let's bring everything together and go through an actual example in https://github.com/pytorch/executorch/blob/main/.github/workflows/android.yml where the comments highlight important components of the new workflow.
 
 ```
 name: Android
@@ -92,7 +92,7 @@ jobs:
         # Also copy the share libraries
         cp cmake-out-android/lib/*.a artifacts-to-be-uploaded/
 
-  # Upload the app and its test suite to S3 so that they can be downloaded by the test job
+  # Upload the app and its test suite to gha-artifacts S3 bucket so that they can be downloaded by the subsequent test job
   upload-artifacts:
     needs: test-demo-android
     runs-on: linux.2xlarge
@@ -133,45 +133,52 @@ jobs:
       test-infra-ref: ''
       # This is the ARN of ExecuTorch project on AWS
       project-arn: arn:aws:devicefarm:us-west-2:308535385114:project:02a2cf0f-6d9b-45ee-ba1a-a086587469e6
+
       # This is the custom Android device pool that only includes Samsung Galaxy S2x
       device-pool-arn: arn:aws:devicefarm:us-west-2:308535385114:devicepool:02a2cf0f-6d9b-45ee-ba1a-a086587469e6/e59f866a-30aa-4aa1-87b7-4510e5820dfa
+
       # Uploaded to S3 from the previous job, the name of the app comes from the project itself
       android-app-archive: https://gha-artifacts.s3.amazonaws.com/${{ github.repository }}/${{ github.run_id }}/artifact/app-debug.apk
       android-test-archive: https://gha-artifacts.s3.amazonaws.com/${{ github.repository }}/${{ github.run_id }}/artifact/app-debug-androidTest.apk
-      # The test spec can be downloaded from https://ossci-assets.s3.amazonaws.com/android-llama2-device-farm-test-spec.yml. A link to download the spec also works here.
+
+      # The test spec can be downloaded from https://ossci-assets.s3.amazonaws.com/android-llama2-device-farm-test-spec.yml. A link
+      # to download the spec also works here.
       test-spec: arn:aws:devicefarm:us-west-2:308535385114:upload:02a2cf0f-6d9b-45ee-ba1a-a086587469e6/abd86868-fa63-467e-a5c7-218194665a77
-      # The exported llama2 model and its tokenizer, can be downloaded from https://ossci-assets.s3.amazonaws.com/executorch-android-llama2-7b.zip. A link to download the archive also works here, but keep in mind that some exported models like llama2 7B is few GB in size, so it would be faster to upload it to AWS beforehand and reuse the existing resource if possible
+      
+      # The exported llama2 model and its tokenizer.  The archive can be downloaded from https://ossci-assets.s3.amazonaws.com/executorch-android-llama2-7b.zip.
+      # A link to download the archive also works here, but keep in mind that some large exported models like llama2 7B is
+      # few GB in size, so it would be faster to upload it to AWS beforehand and reuse the existing resource if possible
       extra-data: arn:aws:devicefarm:us-west-2:308535385114:upload:02a2cf0f-6d9b-45ee-ba1a-a086587469e6/bd15825b-ddab-4e47-9fef-a9c8935778dd
 ```
 
-`pytorch/test-infra/.github/workflows/mobile_job.yml` is the one doing the heavy lifting here.  It can be tweaked with the following parameters
+In this example, `pytorch/test-infra/.github/workflows/mobile_job.yml` is the one doing the heavy lifting here.  It can be tweaked with the following parameters:
 
 * `device-type`: either `android` or `ios`
 * `project-arn`: this value is fixed for each project, please reach out to PyTorch Dev Infra if you need to get one.  There are 2 available projects atm.
     * `arn:aws:devicefarm:us-west-2:308535385114:project:b531574a-fb82-40ae-b687-8f0b81341ae0` for PyTorch core.
     * and `arn:aws:devicefarm:us-west-2:308535385114:project:02a2cf0f-6d9b-45ee-ba1a-a086587469e6` for ExecuTorch.
-* `device-pool-arn`: this is the pool of remote devices to run the test.  By default, it will select 5 random popular devices for the test.  Please also reach out to PyTorch Dev Infra if you need something more specific.  Please note that the app itself can limit which devices it can use, for example, having `IPHONEOS_DEPLOYMENT_TARGET` set to 17 will exclude all devices with lower iOS version.
-* `test-spec`: this is the test specification to drive the test and collect the results.  Adb commands for Android, and xcodebuild commands for iOS can be used here.
+* `device-pool-arn`: this is the pool of remote devices to run the test.  By default, 5 random popular devices will be selected for the test.  Please also reach out to PyTorch Dev Infra if you need something more specific.  Please note that the app itself can limit the set of potential devices that can be used, for example, having `IPHONEOS_DEPLOYMENT_TARGET` set to 17 will exclude all devices with older iOS version.
+* `test-spec`: this is the test specification on how the test is run.  Adb commands for Android, and xcodebuild commands for iOS can be used here.
 * `extra-data`: the archive with any extra data to copy over to the device before the test is run.
 
 Some parameters are platform-specific. For Android, we have:
 
-* `android-app-archive`: the link to the Android app APK archive to run. It also accept an existing ARN if the app has already been uploaded to AWS.
-* `android-test-archive`: the link to the Android instrumentation tests APK archive or an existing ARN.  The test archive can be built with `./gradlew assembleAndroidTest`
+* `android-app-archive`: the link to the Android app APK archive to run. It also accepts an existing ARN if the app has already been uploaded to AWS.
+* `android-test-archive`: the link to the Android instrumentation tests APK archive or an existing ARN.  The test archive is built with `./gradlew assembleAndroidTest` if Gradle is used.
 
-For iOS, we have 2 other equivalent parameters for the app and the test suite. Note that they need to be built for generic iOS device and not the simulator, for example`xcodebuild build-for-testing -project <PATH_TO>.xcodeproj -scheme <THE_TEST_SUITE_TO_BUILD> -destination platform="iOS"`.
+For iOS, there are two other equivalent parameters for the app and the test suite.  In this case, they need to be built for generic iOS device and not the simulator, for example `xcodebuild build-for-testing -project <PATH_TO>.xcodeproj -scheme <THE_TEST_SUITE_TO_BUILD> -destination platform="iOS"`.
 
-* `ios-ipa-archive`: the link to the Android app APK archive to run or an existing ARN if the app has already been uploaded to AWS>
-* `ios-xctestrun-zip` the link to the iOS xctestrun zip archive or an existing ARN.
+* `ios-ipa-archive`: the link to the iOS app archive to run or an existing ARN if the app has already been uploaded to AWS.
+* `ios-xctestrun-zip` the link to the iOS xctestrun zip archive or an existing ARN of the archive.
 
-Voila! You now have a workflow to run the tests on remote mobile devices.
+**Voila!** You now have a workflow to run the tests on remote mobile devices.
 
 ## How to get the test results
 
-As a reusable GitHub workflow, we depends on GitHub UX to bring the test results back via its console log.  HUD support is minimal atm, but could be extended in the future.  Here are some hands-on examples to illustrate how to read the console log.
+As a reusable GitHub workflow, we depends on GitHub UX to bring the test results back to devs via its console log.  HUD support is minimal at the moment, but could be extended in the future.  Here are some hands-on examples to illustrate how to read the console log.
 
-### Getting the token-per-second on Samsung S2x phones
-Let's pick an [example](https://github.com/pytorch/executorch/actions/runs/8734286527/job/23965311584#step:12:38) of the [test-llama-app](https://hud.pytorch.org/hud/pytorch/executorch/main/1?per_page=50&name_filter=test-llama-app) job.  The most important step of the job is [Run Android tests on devices](https://github.com/pytorch/executorch/actions/runs/8734286527/job/23965311584#step:12:67) where it runs the test on 4 different S22 devices in parallel.  The test consists of 3 steps `Setup Suite`, `Tests Suite`, and `Teardown Suite`.  Each step will return its own `.logcat` file for manual investigation.  The most important output is the `Test_spec_output.txt`, where all the lines starting with the prefix `[PyTorch]` will be print to the console.  On `Samsung Galaxy S22 5G`, the test observe a TPS of 6.74.
+### Getting the token-per-second on Samsung S22 phones
+Let's pick a concrete [example](https://github.com/pytorch/executorch/actions/runs/8734286527/job/23965311584#step:12:38) of the [test-llama-app](https://hud.pytorch.org/hud/pytorch/executorch/main/1?per_page=50&name_filter=test-llama-app) job.  In the output, the most important step of the job is [Run Android tests on devices](https://github.com/pytorch/executorch/actions/runs/8734286527/job/23965311584#step:12:67) where it runs inference with llama2 on 4 different S22 devices (this happens in parallel if you wonder).  The test itself consists of 3 steps `Setup Suite`, `Tests Suite`, and `Teardown Suite`.  Each step returns its own `.logcat` file for manual inspection.  The most important output is the `Test_spec_output.txt` where the test output is recorded.  For simplicity, all the lines starting with the prefix `[PyTorch]` will be print to the console.  In our example, the test observe a TPS of 6.74 running llama2 inference on `Samsung Galaxy S22 5G`.
 
 ```
 Samsung Galaxy S22 5G PASSED with stats {'total': 3, 'passed': 3, 'failed': 0, 'warned': 0, 'errored': 0, 'stopped': 0, 'skipped': 0}
@@ -199,10 +206,10 @@ Samsung Galaxy S22 5G PASSED with stats {'total': 3, 'passed': 3, 'failed': 0, '
       Saving LOG ListArtifactType.log.json (MESSAGE_LOG) at https://gha-artifacts.s3.amazonaws.com/device_farm/8734286527/1/arn_aws_devicefarm_us-west-2_308535385114_artifact_02a2cf0f-6d9b-45ee-ba1a-a086587469e6_9a5cdbc0-561c-4005-9bc8-6003fb40d76a_00002_00002_00000_LOG_ListArtifactType.log.json
 ```
 
-Note that all other artifacts from AWS Device Farm such as the capture screen will be available to devs via S3 links.
+Note that all other artifacts from AWS Device Farm such as the capture screen are also available.
 
 ### Testing different ExecuTorch backends on iOS
-Another [example](https://github.com/pytorch/test-infra/actions/runs/8641760330/job/23692276724) is to test different ExecuTorch backends on iOS. The structure of the log is the same with the 3 steps `Setup Suite`, `Tests Suite`, and `Teardown Suite` with all the available test artifacts from AWS Device Farm.
+Another [example](https://github.com/pytorch/test-infra/actions/runs/8641760330/job/23692276724) is to test different ExecuTorch backends on iOS. The structure of the log is the same with the 3 steps `Setup Suite`, `Tests Suite`, and `Teardown Suite`.
 
 ```
 Apple iPhone 11 PASSED with stats {'total': 3, 'passed': 3, 'failed': 0, 'warned': 0, 'errored': 0, 'stopped': 0, 'skipped': 0}
