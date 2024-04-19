@@ -151,3 +151,6 @@ jobs:
     * `arn:aws:devicefarm:us-west-2:308535385114:project:b531574a-fb82-40ae-b687-8f0b81341ae0` for PyTorch core.
     * and `arn:aws:devicefarm:us-west-2:308535385114:project:02a2cf0f-6d9b-45ee-ba1a-a086587469e6` for ExecuTorch.
 * `device-pool-arn`: this is the pool of remote devices to run the test.  By default, it will select 5 random popular devices for the test.  Please also reach out to PyTorch Dev Infra if you need something more specific.  Please note that the app itself can limit which devices it can use, for example, having `IPHONEOS_DEPLOYMENT_TARGET` set to 17 will exclude all devices with lower iOS version.
+
+Some parameters are platform-specific.
+
