@@ -209,7 +209,7 @@ Samsung Galaxy S22 5G PASSED with stats {'total': 3, 'passed': 3, 'failed': 0, '
 Note that all other artifacts from AWS Device Farm such as the capture screen are also available.
 
 ### Testing different ExecuTorch backends on iOS
-Another [example](https://github.com/pytorch/test-infra/actions/runs/8641760330/job/23692276724) is to test different ExecuTorch backends on iOS. The structure of the log is the same with the 3 steps `Setup Suite`, `Tests Suite`, and `Teardown Suite`.
+Another [example](https://github.com/pytorch/test-infra/actions/runs/8641760330/job/23692276724) is to test different ExecuTorch backends on iOS. The structure of the log is the same with the 3 steps `Setup Suite`, `Tests Suite`, and `Teardown Suite` as shown in the section below for `iPhone 11`.
 
 ```
 Apple iPhone 11 PASSED with stats {'total': 3, 'passed': 3, 'failed': 0, 'warned': 0, 'errored': 0, 'stopped': 0, 'skipped': 0}
