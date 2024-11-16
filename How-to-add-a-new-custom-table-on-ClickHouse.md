@@ -18,7 +18,7 @@ All ClickHouse tables are backed by either S3 for immutable records like metrics
     1. An important note is that table backed by S3 requires a `_meta Tuple(bucket String, key String)` column, which is used later by the replicator to write the S3 path
 2. For immutable records on S3, make sure that the workflow that uploads the data has the permission to do so. It usually means a 4-step process:
     1. Consults with PyTorch Dev Infra if you need a new S3 bucket and submit a PR to create one at https://github.com/pytorch-labs/pytorch-gha-infra/blob/main/runners/s3_bucket.tf if needed.
-    2. Submit a PR to create a new OIDC role or edit an existing one to grant the write permission to the bucket, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/358.
+    2. Submit two PRs to grant the runner write permission to the bucket. One for Meta runners, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/533, the other for LF runners, i.e. https://github.com/pytorch/ci-infra/pull/296
     3. Use the new role in your workflow, i.e. https://github.com/pytorch/executorch/pull/2449, and start uploading to S3.
     4. Grant CH the permission to read from the bucket, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/536. This is not needed if the bucket is public.
 3. For mutable records on DynamoDB, a similar process applies but we will need to create a new DynamoDB table instead:
