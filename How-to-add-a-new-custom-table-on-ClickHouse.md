@@ -15,6 +15,7 @@ If you need a new database, please reach out to us via https://fb.workplace.com/
 All ClickHouse tables are backed by either S3 for immutable records like metrics or DynamoDB for mutable records like GitHub events.  In both cases, you will need to:
 
 1. Write down your `CREATE TABLE` query with the schema and submit it for review, i.e. https://github.com/pytorch/test-infra/pull/5839.  Once it's approved, you can create the table yourselves using CH cloud console if you have the necessary permission, or ping the reviewer to create it for you.
+    1. An important note is that table backed by S3 requires a `_meta Tuple(bucket String, key String)` column, which is used later by the replicator to write the S3 path
 2. For immutable records on S3, make sure that the workflow that uploads the data has the permission to do so. It usually means a 4-step process:
     1. Consults with PyTorch Dev Infra if you need a new S3 bucket and submit a PR to create one at https://github.com/pytorch-labs/pytorch-gha-infra/blob/main/runners/s3_bucket.tf if needed.
     2. Submit a PR to create a new OIDC role or edit an existing one to grant the write permission to the bucket, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/358.
