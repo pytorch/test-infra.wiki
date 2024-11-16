@@ -39,7 +39,7 @@ This part is not yet in Terraform, so this is currently done manually via our AW
 
 ## Testing
 
-You can manually test the insert on CH Cloud console to make sure that the replicator works. Here is an example command for S3:
+You can manually test the insert on CH Cloud console to make sure that the replicator works. Here is an example query for S3:
 
 ```
 insert into
