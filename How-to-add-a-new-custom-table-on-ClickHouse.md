@@ -115,7 +115,7 @@ from
     extra_info Map(String, String)
 )
 ',
-        'none',
+        'gzip',
         extra_credentials(
             role_arn = 'arn:aws:iam::308535385114:role/clickhouse_role'
         )
