@@ -36,3 +36,88 @@ After the records are available on S3 or DynamoDB, the next step will be to upda
 ## Update the trigger
 
 This part is not yet in Terraform, so this is currently done manually via our AWS Cloud console by going to the lambda / Configuration / Triggers.  Please reach out to the team if you need help here.
+
+## Testing
+
+You can manually test the insert on CH Cloud console to make sure that the replicator works. Here is an example command for S3:
+
+```
+insert into
+    benchmark.oss_ci_benchmark_v3
+select
+    *,
+    (
+        'ossci-benchmarks',
+        'v3/pytorch/pytorch/11862562618/33067186757/add_loop_inductor_dynamic_gpu.json'
+    ) as _meta
+from
+    s3(
+        'https://ossci-benchmarks.s3.amazonaws.com/v3/pytorch/pytorch/11862562618/33067186757/add_loop_inductor_dynamic_gpu.json',
+        'JSONEachRow',
+        '
+`timestamp` UInt64,
+`schema_version` String,
+`name` String,
+`repo` String,
+`head_branch` String,
+`head_sha` String,
+`workflow_id` UInt64,
+`run_attempt` UInt32,
+`job_id` UInt64,
+`servicelab_experiment_id` UInt64,
+`servicelab_trial_id` UInt64,
+`runners` Array(
+    Tuple(
+        name String,
+        type String,
+        cpu_info String,
+        cpu_count UInt32,
+        mem_info String,
+        avail_mem_in_gb UInt32,
+        gpu_info String,
+        gpu_count UInt32,
+        gpu_mem_info String,
+        avail_gpu_mem_in_gb UInt32,
+        extra_info Map(String, String)
+    )
+),
+`benchmark` Tuple(
+    name String,
+    mode String,
+    dtype String,
+    extra_info Map(String, String)
+),
+`model` Tuple (
+    name String,
+    type String,
+    backend String,
+    origins Array(String),
+    extra_info Map(String, String)
+),
+`inputs` Map(
+    String,
+    Tuple(dtype String, extra_info Map(String, String))
+),
+`dependencies` Map(
+    String,
+    Tuple(
+        `repo` String,
+        `branch` String,
+        `sha` String,
+        `version` String,
+        extra_info Map(String, String)
+    )
+),
+`metric` Tuple(
+    name String,
+    benchmark_values Array(Float32),
+    target_value Float32,
+    extra_info Map(String, String)
+)
+',
+        'none',
+        extra_credentials(
+            role_arn = 'arn:aws:iam::308535385114:role/clickhouse_role'
+        )
+    )
+```
