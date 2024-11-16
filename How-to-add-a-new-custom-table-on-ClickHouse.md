@@ -33,6 +33,4 @@ After the records are available on S3 or DynamoDB, the next step will be to upda
 
 ## Update the trigger
 
-This part is not yet in Terraform, so this is currently done manually via our AWS Cloud console.  Please reach out to the team if you need help here.
-
-For S3 replicator, 
+This part is not yet in Terraform, so this is currently done manually via our AWS Cloud console by going to the lambda / Configuration / Triggers.  Please reach out to the team if you need help here.
