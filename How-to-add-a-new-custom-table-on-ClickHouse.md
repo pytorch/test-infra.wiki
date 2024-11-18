@@ -15,7 +15,7 @@ If you need a new database, please reach out to us via https://fb.workplace.com/
 All ClickHouse tables are backed by either S3 for immutable records like metrics or DynamoDB for mutable records like GitHub events.  In both cases, you will need to:
 
 1. Write down your `CREATE TABLE` query with the schema and submit it for review, i.e. https://github.com/pytorch/test-infra/pull/5839.  Once it's approved, you can create the table yourselves using CH cloud console if you have the necessary permission, or ping the reviewer to create it for you.
-    1. An important note is that table backed by S3 requires a `_meta Tuple(bucket String, key String)` column, which is used later by the replicator to write the S3 path
+    1. An important note is that table backed by S3 requires a `_meta Tuple(bucket String, key String)` column, which is used later by the replicator to store the S3 path
 2. For immutable records on S3, make sure that the workflow that uploads the data has the permission to do so:
     1. Consults with PyTorch Dev Infra if you need a new S3 bucket and submit a PR to create one at https://github.com/pytorch-labs/pytorch-gha-infra/blob/main/runners/s3_bucket.tf if needed.
     2. There are two routes for this step, you'll only need one. The first approach is a bit simpler.
@@ -31,12 +31,12 @@ All ClickHouse tables are backed by either S3 for immutable records like metrics
 
 After the records are on S3 or DynamoDB, the next step will be to update the replicator lambdas to make the them available on the corresponding CH table. There are two replicators at the moment:
 
-1. S3 replicator is at https://github.com/pytorch/test-infra/tree/main/aws/lambda/clickhouse-replicator-s3. https://github.com/pytorch/test-infra/pull/5921 is an example update that maps the S3 path to the corresponding CH table. S3 replicator, however, won't delete the immutable records on CH.
+1. S3 replicator is at https://github.com/pytorch/test-infra/tree/main/aws/lambda/clickhouse-replicator-s3. https://github.com/pytorch/test-infra/pull/5921 is an example update that maps the S3 path to the corresponding CH table. S3 replicator, however, won't delete the immutable records on CH even when the files one S3 are deleted.
 2. Similarly, the DynamoDB replicator is at https://github.com/pytorch/test-infra/tree/main/aws/lambda/clickhouse-replicator-dynamo. This replicator handles all insert, update, and delete events from DynamoDB.
 
 ## Update the trigger
 
-This part is not yet in Terraform, so this is currently done manually via our AWS Cloud console by going to the lambda / Configuration / Triggers.  Please reach out to the team if you need help here.
+This part is not yet in Terraform, so this is currently done manually via our AWS Cloud console by going to the replicator lambda (either S3 or DynamoDB) / Configuration / Triggers.  Please reach out to the team if you need help here.
 
 ## Testing
 
@@ -122,3 +122,8 @@ from
         )
     )
 ```
+
+Some notes:
+* A `_meta` column is used in the `select` statement to store the S3 path.
+* No comma at the end of the schema string, CH doesn't like that at all.
+* Use `gzip` if the file on S3 is compressed, otherwise, use `none` for plain text.
