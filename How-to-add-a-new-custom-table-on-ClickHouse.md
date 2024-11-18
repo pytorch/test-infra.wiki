@@ -40,6 +40,8 @@ After the records are on S3 or DynamoDB, the next step will be to update the rep
 
 This part is not yet in Terraform, so this is currently done manually via our AWS Cloud console by going to the replicator lambda (either S3 or DynamoDB) / Configuration / Triggers.  Please reach out to the team if you need help here.
 
+If you are using DynamoDB, ensure that the lambda has permissions for the table [here](https://github.com/pytorch-labs/pytorch-gha-infra/blob/9ca93b440f465bb93e5e7b32505f6a313b42aa14/runners/clickhouse.tf#L169).
+
 ## Testing
 
 Print out and manually test the insert query on CH Cloud console to make sure that the replicator works. Here is an example for S3:
