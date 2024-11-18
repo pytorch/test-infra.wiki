@@ -9,6 +9,8 @@ The first thing to do is to take a look at https://clickhouse.com/docs/en/sql-re
 
 * The `default` database that includes all GitHub events.
 * The `benchmark` database for all benchmark and metric data.
+* The `misc` database for all other data.
+* The `fortesting` database, which developers have write access to in the console and should be used for testing database schemas and syntax, as well as insert queries.
 
 If you need a new database, please reach out to us via https://fb.workplace.com/groups/4571909969591489 (for metamates) or create an issue and book an OH with us at https://github.com/pytorch/pytorch/wiki/Dev-Infra-Office-Hours (for external partners).
 
@@ -40,7 +42,7 @@ This part is not yet in Terraform, so this is currently done manually via our AW
 
 ## Testing
 
-You can manually test the insert query on CH Cloud console to make sure that the replicator works. Here is an example for S3:
+Print out and manually test the insert query on CH Cloud console to make sure that the replicator works. Here is an example for S3:
 
 ```
 insert into
