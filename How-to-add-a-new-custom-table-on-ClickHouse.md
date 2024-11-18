@@ -44,7 +44,7 @@ If you are using DynamoDB, ensure that the lambda has permissions for the table 
 
 ## Testing
 
-Print out and manually test the insert query on CH Cloud console to make sure that the replicator works. Use the `fortesting` database to test that the insertion works.
+Print out and manually test the insert query on CH Cloud console. Use the `fortesting` database to test that the insertion works.
 
 Here is an example insert query for S3:
 
