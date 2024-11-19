@@ -12,10 +12,7 @@ All ClickHouse tables are backed by either S3 for immutable records like metrics
 1. Write down your `CREATE TABLE` query with the schema and submit it for review, i.e. https://github.com/pytorch/test-infra/pull/5839.  Once it's approved, you can create the table yourselves using CH cloud console if you have the necessary permission, or ping the reviewer to create it for you.
     1. An important note is that table backed by S3 requires a `_meta Tuple(bucket String, key String)` column, which is used later by the replicator to store the S3 path
 2. For immutable records on S3, follow https://github.com/pytorch/test-infra/wiki/Grant-a-workflow-permission-to-upload-files-to-S3 to make sure that the workflow that uploads the data has the permission to do so.
-3. For mutable records on DynamoDB, a similar process applies but we will need to create a new DynamoDB table instead:
-    1. Submit a PR to create a new DynamoDB table at https://github.com/pytorch-labs/pytorch-gha-infra/blob/main/runners/dynamo.tf, remember to enable streaming by setting `stream_enabled` to true.
-    2. Submit a PR to create a new OIDC role with the permission to write to the table, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/422.
-    3. Use the new role in your workflow, i.e. https://github.com/pytorch/pytorch/pull/129544, and start writing into DynamoDB.
+3. For mutable records on DynamoDB, follow https://github.com/pytorch/test-infra/wiki/Grant-a-workflow-write-permission-to-DynamoDB
 
 ## Update the replicator
 
