@@ -33,12 +33,12 @@ The benchmark database for all benchmark and metric data. They powers HUD benchm
 
 * aggregated_test_metrics - to be deleted
 * aggregated_test_metrics_with_preproc - to be deleted
-* external_contribution_stats - powers the weekly external PR count on the KPIs page of HUD
+* external_contribution_stats - powers the [weekly external PR count on the KPIs page of HUD](https://github.com/pytorch/test-infra/blob/eb42408e2ccc11028eacc668d518b98e274e4817/torchci/pages/kpis.tsx#L168)
 * metrics_ci_wait_time - to be deleted
 * ossci_uploaded_metrics - populated by [here](https://github.com/pytorch/pytorch/blob/c79e78b5034198f9d6801b4fef710b9b9b0e9193/tools/stats/upload_metrics.py#L76)
-* queue_times_24h_stats - populated by pytorch-gha-infra lambda
+* queue_times_24h_stats - populated by [pytorch-gha-infra lambda](https://github.com/pytorch-labs/pytorch-gha-infra/blob/956ae3b4d3803c8dfc62eeb44d2fe549d1b44ea7/runners/lambdas/ci-queue-pct/ci_queue_pct.py)
 * rate_limit - used in future PR (maybe)
-* runner_cost - powers cost_analysis page, populated by lambda
+* runner_cost - powers cost_analysis page, populated by [pytorch-gha-infra lambda](https://github.com/pytorch-labs/pytorch-gha-infra/blob/956ae3b4d3803c8dfc62eeb44d2fe549d1b44ea7/runners/lambdas/runner-cost/runner_cost_preprocess.py#L1)
 * stable_pushes - powers historical strict lag on KPIs page
 * test_file_to_oncall_mapping - to be deleted
 * workflow_ids_from_test_aggregates - to be deleted
