@@ -11,12 +11,7 @@ All ClickHouse tables are backed by either S3 for immutable records like metrics
 
 1. Write down your `CREATE TABLE` query with the schema and submit it for review, i.e. https://github.com/pytorch/test-infra/pull/5839.  Once it's approved, you can create the table yourselves using CH cloud console if you have the necessary permission, or ping the reviewer to create it for you.
     1. An important note is that table backed by S3 requires a `_meta Tuple(bucket String, key String)` column, which is used later by the replicator to store the S3 path
-2. For immutable records on S3, make sure that the workflow that uploads the data has the permission to do so:
-    1. Consults with PyTorch Dev Infra if you need a new S3 bucket and submit a PR to create one at https://github.com/pytorch-labs/pytorch-gha-infra/blob/main/runners/s3_bucket.tf if needed.
-    2. There are two routes for this step, you'll only need one. The first approach is a bit simpler.
-        1. Submit two PRs to grant the runner write permission to the bucket. One for Meta runners, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/533, the other for LF runners, i.e. https://github.com/pytorch/ci-infra/pull/296
-        2. An alternative approach is to create a new OIDC role (or edit an existing one) to grant the same permission, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/358. Then, the new role can be used in your workflow, i.e. https://github.com/pytorch/executorch/pull/2449.
-    4. Grant CH the permission to read from the bucket, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/536. This is not needed if the bucket is public.
+2. For immutable records on S3, follow https://github.com/pytorch/test-infra/wiki/Grant-a-workflow-permission-to-upload-files-to-S3 to make sure that the workflow that uploads the data has the permission to do so.
 3. For mutable records on DynamoDB, a similar process applies but we will need to create a new DynamoDB table instead:
     1. Submit a PR to create a new DynamoDB table at https://github.com/pytorch-labs/pytorch-gha-infra/blob/main/runners/dynamo.tf, remember to enable streaming by setting `stream_enabled` to true.
     2. Submit a PR to create a new OIDC role with the permission to write to the table, i.e. https://github.com/pytorch-labs/pytorch-gha-infra/pull/422.
