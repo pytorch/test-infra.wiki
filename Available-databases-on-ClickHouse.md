@@ -31,7 +31,17 @@ The benchmark database for all benchmark and metric data. They powers HUD benchm
 
 ## The misc database
 
-@clee2000 Could you help populate this section?
+* aggregated_test_metrics - to be deleted
+* aggregated_test_metrics_with_preproc - to be deleted
+* external_contribution_stats - powers the weekly external PR count on the KPIs page of HUD
+* metrics_ci_wait_time - to be deleted
+* ossci_uploaded_metrics - populated by [here](https://github.com/pytorch/pytorch/blob/c79e78b5034198f9d6801b4fef710b9b9b0e9193/tools/stats/upload_metrics.py#L76)
+* queue_times_24h_stats - populated by pytorch-gha-infra lambda
+* rate_limit - used in future PR (maybe)
+* runner_cost - powers cost_analysis page, populated by lambda
+* stable_pushes - powers historical strict lag on KPIs page
+* test_file_to_oncall_mapping - to be deleted
+* workflow_ids_from_test_aggregates - to be deleted
 
 ## The fortesting database
 
