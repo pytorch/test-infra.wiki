@@ -21,7 +21,7 @@ In addition, it also includes several non-GitHub tables migrated there from Rock
   * `test_run_summary` aggregates the information in `test_run_s3` by test class and provide aggregated test time per class when computing CI test shards.
 
 ## The benchmark database
-The benchmark database for all benchmark and metric data. They powers HUD benchmark dashboards.  They are being phased out and consolidated into `oss_ci_benchmark_v3`.
+The benchmark database for all benchmark and metric data. They powers HUD benchmark dashboards. They are being consolidated into `oss_ci_benchmark_v3` so that all benchmark data can be found in one place. Until that happens, the list of benchmark tables includes:
   * `inductor_torch_dynamo_perf_stats` stores inductor benchmark data from [inductor-perf-test-nightly.yml](https://github.com/pytorch/pytorch/blob/main/.github/workflows/inductor-perf-test-nightly.yml)
   * `inductor_torchao_perf_stats` shares the same schema, but comes from [torchao.yml](https://github.com/pytorch/benchmark/blob/main/.github/workflows/torchao.yml). As the name implies, it's built for [torchao](https://github.com/pytorch/ao).
   * `oss_ci_benchmark_v2` is the generic benchmark database. It will be deprecated soon and be replaced by `oss_ci_benchmark_v3`.
