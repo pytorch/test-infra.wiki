@@ -27,4 +27,12 @@ The benchmark database for all benchmark and metric data. They powers HUD benchm
   * `oss_ci_benchmark_v2` is the generic benchmark database. It will be deprecated soon and be replaced by `oss_ci_benchmark_v3`.
   * `torchbench_userbenchmark` keeps the [TorchBench user benchmark results](https://github.com/pytorch/benchmark/tree/main/userbenchmark), which is run by workflows like [userbenchmark-a100.yml](https://github.com/pytorch/benchmark/blob/main/.github/workflows/userbenchmark-a100.yml)
 
+## The misc database
+
+@clee2000 Could you help populate this section?
+
+## The fortesting database
+
+This is a special playground database that grants developers write access to the console by default. This can be used for testing database schemas and syntax, as well as insert queries.
+
 
