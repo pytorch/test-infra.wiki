@@ -1,3 +1,5 @@
+_If you need a new database, please reach out to us via https://fb.workplace.com/groups/4571909969591489 (for metamates) or create an issue and book an OH with us at https://github.com/pytorch/pytorch/wiki/Dev-Infra-Office-Hours (for external partners)._
+
 ## The default database
 The `default` database that includes all GitHub events, for example `workflow_run`. These tables includes the same information as the webhook payload https://docs.github.com/en/webhooks/webhook-events-and-payloads.  The list includes:
   * [issues](https://docs.github.com/en/webhooks/webhook-events-and-payloads#issues)
