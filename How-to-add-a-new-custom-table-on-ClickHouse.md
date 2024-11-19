@@ -26,7 +26,7 @@ All ClickHouse tables are backed by either S3 for immutable records like metrics
 
 After the records are on S3 or DynamoDB, the next step will be to update the replicator lambdas to make the them available on the corresponding CH table. There are two replicators at the moment:
 
-1. S3 replicator is at https://github.com/pytorch/test-infra/tree/main/aws/lambda/clickhouse-replicator-s3. https://github.com/pytorch/test-infra/pull/5921 is an example update that maps the S3 path to the corresponding CH table. S3 replicator, however, won't delete the immutable records on CH even when the files one S3 are deleted.
+1. S3 replicator is at https://github.com/pytorch/test-infra/tree/main/aws/lambda/clickhouse-replicator-s3. https://github.com/pytorch/test-infra/pull/5921 is an example pull request that maps the S3 path `ossci-benchmarks/v3/**` to the corresponding CH table `benchmark.oss_ci_benchmark_v3`. S3 replicator, however, won't delete the immutable records on CH even when the files one S3 are deleted.
 2. Similarly, the DynamoDB replicator is at https://github.com/pytorch/test-infra/tree/main/aws/lambda/clickhouse-replicator-dynamo. This replicator handles all insert, update, and delete events from DynamoDB.
 
 ## Update the trigger
