@@ -9,7 +9,7 @@ The `default` database that includes all GitHub events, for example `workflow_ru
   * [workflow_job](https://docs.github.com/en/webhooks/webhook-events-and-payloads#workflow_job)
   * [workflow_run](https://docs.github.com/en/webhooks/webhook-events-and-payloads#workflow_run)
 
-It also includes several non-GitHub tables migrated there from Rockset.
+In addition, it also includes several non-GitHub tables migrated there from Rockset. They are custom tables that are created to serve different use cases:
   * `failed_test_runs` includes the information about failed tests. It's populated by [upload_test_stats.py](https://github.com/pytorch/pytorch/blob/main/tools/stats/upload_test_stats.py) script.
   * `job_annotation` is used in HUD to manually annotate a failure into several categories like INFRA_FLAKE, or BROKEN_TRUNK.
   * `merge_bases` contain the merge base of each pull requests. The information is populated by [TD](https://github.com/pytorch/test-infra/blob/main/tools/torchci/td/get_merge_base_info.py)
@@ -21,4 +21,10 @@ It also includes several non-GitHub tables migrated there from Rockset.
   * `test_run_summary` aggregates the information in `test_run_s3` by test class and provide aggregated test time per class when computing CI test shards.
 
 ## The benchmark database
-The benchmark database for all benchmark and metric data.
+The benchmark database for all benchmark and metric data. They powers HUD benchmark dashboards.  They are being phased out and consolidated into `oss_ci_benchmark_v3`.
+  * `inductor_torch_dynamo_perf_stats` stores inductor benchmark data from [inductor-perf-test-nightly.yml](https://github.com/pytorch/pytorch/blob/main/.github/workflows/inductor-perf-test-nightly.yml)
+  * `inductor_torchao_perf_stats` shares the same schema, but comes from [torchao.yml](https://github.com/pytorch/benchmark/blob/main/.github/workflows/torchao.yml). As the name implies, it's built for [torchao](https://github.com/pytorch/ao).
+  * `oss_ci_benchmark_v2` is the generic benchmark database. It will be deprecated soon and be replaced by `oss_ci_benchmark_v3`.
+  * `torchbench_userbenchmark` keeps the [TorchBench user benchmark results](https://github.com/pytorch/benchmark/tree/main/userbenchmark), which is run by workflows like [userbenchmark-a100.yml](https://github.com/pytorch/benchmark/blob/main/.github/workflows/userbenchmark-a100.yml)
+
+
