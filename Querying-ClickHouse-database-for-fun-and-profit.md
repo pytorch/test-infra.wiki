@@ -46,5 +46,41 @@ where
     and tupleElement(w.pull_requests [ 1 ], 'number') = {prNumber: Int64 }
 ```
 
+When you happy with the query, you could:
+
+* Provide a pull request number as the input to run it.
+* The results can be exported to CSV.
+* Save the query and share it with other users.
+
 ## More example queries
 
+### Query the benchmark results from a period of time
+
+```
+select
+    -- The schema is defined at https://github.com/pytorch/test-infra/blob/main/torchci/clickhouse_queries/oss_ci_benchmark_v3/query.sql
+    o.head_sha,
+    o.benchmark.extra_info,
+    o.model.name,
+    o.metric.name,
+    -- Compute the average value if the benchmark is run multiple times on the same commit
+    floor(arrayAvg(o.metric.benchmark_values), 2) as value,
+from
+    -- The benchmark database where all the benchmark results are kept
+    oss_ci_benchmark_v3 o
+where
+    -- Provide the metric name as a query parameter, for example compile_time_instruction_count
+    metric.name = {metric: String }
+    -- Provide the model name, leave this empty to query all of them
+    and (model.name = {model: String } or {model: String } = '')
+    -- The starting time, in YYYY-MM-DDTHH:mm:ss.ddd format
+    and o.timestamp >= toUnixTimestamp({startTime: DateTime64(3) })
+    -- The stopping time, in the same YYYY-MM-DDTHH:mm:ss.ddd format
+    and o.timestamp < toUnixTimestamp({stopTime: DateTime64(3) })
+    -- Only query results from pytorch/pytorch main commits
+    and o.head_branch = 'refs/heads/main'
+    and o.repo = 'pytorch/pytorch'
+order by
+    -- Newest results first
+    o.timestamp desc
+```
