@@ -28,8 +28,8 @@ Here is an example query to see how long you wait for signals on your PR:
 
 ```
 select
-    w.name,  -- The name of the workflow
-
+    -- The name of the workflow
+    w.name,
     -- CH has many functions, this is one of their function to handle DateTime
     -- https://clickhouse.com/docs/en/sql-reference/functions/date-time-functions
     timeDiff(w.created_at, w.updated_at) as workflow_duration_in_second
@@ -40,7 +40,6 @@ from
 where
     not empty(w.pull_requests)
     and w.status = 'completed'
-
     -- Here is an example of use of the powerful CH query params where we have the
     -- pull request number as the input parameter to the query. See
     -- https://clickhouse.com/docs/en/sql-reference/syntax#defining-and-using-query-parameters
