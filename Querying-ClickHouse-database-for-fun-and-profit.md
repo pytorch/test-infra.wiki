@@ -24,9 +24,27 @@ With read-only permission, you will only be able to write `SELECT` queries there
 
 ## Write your first query
 
-Here is a fun example query to see how long you wait for signals on your PR:
+Here is an example query to see how long you wait for signals on your PR:
 
 ```
+select
+    w.name,  -- The name of the workflow
+
+    -- CH has many functions, this is one of their function to handle DateTime
+    -- https://clickhouse.com/docs/en/sql-reference/functions/date-time-functions
+    timeDiff(w.created_at, w.updated_at) as workflow_duration_in_second
+from
+    -- The table that includes all the information about a GitHub workflow run. See
+    -- https://docs.github.com/en/webhooks/webhook-events-and-payloads#workflow_run
+    workflow_run w
+where
+    not empty(w.pull_requests)
+    and w.status = 'completed'
+
+    -- Here is an example of use of the powerful CH query params where we have the
+    -- pull request number as the input parameter to the query. See
+    -- https://clickhouse.com/docs/en/sql-reference/syntax#defining-and-using-query-parameters
+    and tupleElement(w.pull_requests [ 1 ], 'number') = {prNumber: Int64 }
 ```
 
 ## More example queries
