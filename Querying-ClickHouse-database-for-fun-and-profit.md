@@ -1,0 +1,2 @@
+## What is ClickHouse?
+[ClickHouse](https://github.com/ClickHouse/ClickHouse) is an open-source column-oriented relational database that PyTorch Dev Infra team is using to store all open source data from PyTorch-org including GitHub events, test stats, benchmark results, and many more things. The database is hosted on [ClickHouse Cloud](https://console.clickhouse.cloud/)
