@@ -21,3 +21,13 @@ The SQL console and the two databases `default` and `benchmark` are probably whe
 ![Screenshot 2024-12-20 at 10 58 27](https://github.com/user-attachments/assets/e1e62d6d-7b19-4d39-86a1-29b00480142a)
 
 With read-only permission, you will only be able to write `SELECT` queries there. However, if you want to experiment with write queries such as CREATE TABLE, INSERT INTO, you can switch to the `fortesting` database which grants write permission to everyone.
+
+## Write your first query
+
+Here is a fun example query to see approximately how much you PR costs
+
+```
+```
+
+## More example queries
+
