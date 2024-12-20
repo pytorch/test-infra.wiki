@@ -24,7 +24,7 @@ With read-only permission, you will only be able to write `SELECT` queries there
 
 ## Write your first query
 
-Here is a fun example query to see approximately how much you PR costs
+Here is a fun example query to see how long you wait for signals on your PR:
 
 ```
 ```
