@@ -16,10 +16,11 @@ The linter can be suppressed:
 - by adding labels `suppress-api-compatibility-check` or `suppress-bc-linter` to the PR;
 - by having `#suppress-api-compatibility-check` or `#suppress-bc-linter` in the commit message.
 
-When suppressed, the "BC Lint" action failure **will not** show up in Dr.CI. and **will not** block the merge.
+> [!NOTE]
+> When suppressed, the "BC Lint" action failure **will not** show up in Dr.CI. and **will not** block the merge.
 
-
-**Note**: Please don't suppress the linter if you are not absolutely sure that the API you're changing is not used (or that the error is a false positive). Instead, tag the module owner for review or create a thread in the [BC-linter support group](https://github.com/pytorch/test-infra/discussions/categories/bc-linter-support).
+> [!CAUTION]
+> Please don't suppress the linter if you are not absolutely sure that the API you're changing is not used (or that the error is a false positive). Instead, tag the module owner for review or create a thread in the [BC-linter support group](https://github.com/pytorch/test-infra/discussions/categories/bc-linter-support).
 
 
 # Integration
