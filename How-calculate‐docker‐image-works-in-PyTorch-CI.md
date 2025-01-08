@@ -4,7 +4,7 @@ The GH composite action [calculate-docker-image](https://github.com/pytorch/test
 
 At a high level, the action does two main things:
 
-1. Given a docker image name, it checks for the availability of the image on our AWS ECR `308535385114.dkr.ecr.us-east-1.amazonaws.com` and does nothing if the image is there.
+1. Given a docker image name, it checks for the availability of the image on our AWS ECR `308535385114.dkr.ecr.us-east-1.amazonaws.com`.
 2. When the requested image is not available, the GHA will try to build the image itself so that the workflow using it has the Docker image to continue what it's doing.
 
 The actual implementation of the GHA, however, is more complex with a set of [parameters](https://github.com/pytorch/test-infra/blob/main/.github/actions/calculate-docker-image/action.yml#L5-L32) interacting with each other in a not-so-straightforward way. So, when it works, it's great. But when there are issues, it's not an easy thing to debug.
