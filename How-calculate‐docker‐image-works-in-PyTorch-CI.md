@@ -67,9 +67,9 @@ flowchart TD
 ```
 
 <ins>Footnotes</ins>:
-1. Using a bash script to copy files into this directory is an anti-pattern because the copied files are not version tracked in git and this leads to stale tags and other nasty business. It's very easy mistake to make because Docker build only accept files in the build context https://docs.docker.com/build/concepts/context, i.e. `.ci/docker` folder. So, people wrongly assume that they could just copy any files they need there before the build starts by tweaking `.ci/docker/build.sh` script.
+1. Using a bash script to copy files into `.ci.docker` directory is an anti-pattern because the copied files are not version tracked in git and this leads to stale tags and other nasty business. It's very easy mistake to make because Docker build only accept files in the build context https://docs.docker.com/build/concepts/context, a.k.a `.ci/docker` folder. So, people wrongly assume that they could just copy any files they need there before the build starts by tweaking `.ci/docker/build.sh` script.
 2. The GHA requires a full checkout because it performs [a check](https://github.com/pytorch/test-infra/blob/main/.github/actions/calculate-docker-image/action.yml#L147-L152) against the merge base (for PR) or the parent comment (for trunk commit). Maybe there is away to get rid of this check, but it's not that critical because PyTorch performs a full checkout in CI anyway.
-3. The 90-minute wait was a recent change from https://github.com/pytorch/pytorch/issues/141885. PyTorch Dockers images have grown to the point that it couldn't be built on a `linux.2xlarge` runner anymore and would fail with either a OOM error or timing out. So, https://github.com/pytorch/test-infra/pull/6013 made it so that when a new Docker image is needed, all the build jobs running on `linux.2xlarge` will wait up to 90 minutes for a dedicated Docker build job running on a larger `linux.12xlarge` to build and get the image ready.  Once it's there, the build jobs will continue as usual.
+3. The 90-minute wait was a recent change from https://github.com/pytorch/pytorch/issues/141885. PyTorch Dockers images have grown to the point that it couldn't be built on a `linux.2xlarge` runner anymore and would fail with either a OOM error or timing out. So, https://github.com/pytorch/test-infra/pull/6013 made it so that when a new Docker image is needed, all the build jobs running on `linux.2xlarge` will wait up to 90 minutes for the dedicated Docker build job running on a larger `linux.12xlarge` to get the image ready.  Once it's there, PyTorch build jobs will continue as usual.
 4. Building the new Docker image on a dedicated Docker build job will also address the rate limit issue to docker.io, which will be covered in the next section.
 
 ### 2. Build the image if needed
@@ -128,7 +128,7 @@ Straightforward, eh?
 
 1. As part of [_linux_build](https://github.com/pytorch/pytorch/blob/main/.github/workflows/_linux-build.yml#L137-L142) and [_linux_test](https://github.com/pytorch/pytorch/blob/main/.github/workflows/_linux-test.yml#L107-L111) workflows. The requested Docker image is guaranteed to be there before these workflows pull them locally. The `push` parameter is not set here, so they won't pushed anything to ECR.
 2. As part of [Docker build](https://github.com/pytorch/pytorch/blob/main/.github/workflows/docker-builds.yml#L107-L113) workflows. This is the dedicated workflows to build all Docker images used by PyTorch CI. It sets `always-rebuild` and `push` parameters, so we know for sure that the Docker image will be built and pushed to ECR if it's not there yet. The `always-rebuild` parameter is there to ensure that the image is rebuilt periodically in trunk and any failures there will surface early.
-3. As part of CD workflow to [build manywheel images](https://github.com/pytorch/pytorch/blob/main/.github/workflows/build-manywheel-images.yml#L108), the same principal applies.
+3. As part of CD workflow to [build manywheel images](https://github.com/pytorch/pytorch/blob/main/.github/workflows/build-manywheel-images.yml#L108). The same principal applies.
 
 ## Testing calculate-docker-image changes
 
