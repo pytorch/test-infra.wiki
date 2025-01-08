@@ -45,7 +45,7 @@ flowchart TD
       -->|y| E@{ shape: circle, label: "Stop" }
 
     check-image-exist
-      -->|n| should-build-image@{shape: diamond, label: "DOCKER_PUSH is set?"}
+      -->|n| should-build-image@{shape: diamond, label: "PUSH is set?"}
 
     should-build-image
       -->|y| build-image[[Build the image]]
@@ -67,12 +67,12 @@ flowchart TD
 ```
 
 <ins>Footnotes</ins>:
-1. Using a bash script to copy files into `.ci/docker` directory is an anti-pattern because the copied files are not version tracked in git and this leads to stale tags and other nasty business. It's very easy mistake to make because Docker build only accept files in the build context https://docs.docker.com/build/concepts/context, a.k.a `.ci/docker` folder. So, people wrongly assume that they could just copy any files they need there before the build starts by tweaking `.ci/docker/build.sh` script.
+1. Using a bash script to copy files into `.ci/docker` directory is an anti-pattern because the copied files are not version tracked in git and this leads to stale tags and other nasty businesses. It's a very easy mistake to make because Docker build only accept files in the build context https://docs.docker.com/build/concepts/context, a.k.a `.ci/docker` folder. So, people wrongly assume that they could just copy any files they need there before the build starts by tweaking `.ci/docker/build.sh` script.
 2. The GHA requires a full checkout because it performs [a check](https://github.com/pytorch/test-infra/blob/main/.github/actions/calculate-docker-image/action.yml#L147-L152) against the merge base (for PR) or the parent comment (for trunk commit). Maybe there is away to get rid of this check, but it's not that critical because PyTorch performs a full checkout in CI anyway.
 3. The 90-minute wait was a recent change from https://github.com/pytorch/pytorch/issues/141885. PyTorch Dockers images have grown to the point that it couldn't be built on a `linux.2xlarge` runner anymore and would fail with either a OOM error or timing out. So, https://github.com/pytorch/test-infra/pull/6013 made it so that when a new Docker image is needed, all the build jobs running on `linux.2xlarge` will wait up to 90 minutes for the dedicated Docker build job running on a larger `linux.12xlarge` to get the image ready.  Once it's there, PyTorch build jobs will continue as usual.
 4. Building the new Docker image on a dedicated Docker build job will also address the rate limit issue to docker.io, which will be covered in the next section.
 
-### 2. Build the image if needed
+### 2. Build the image
 
 1. `always-rebuild`. As its name implies, if this is set, the above check will be skipped and the image will always be built.
 2. `push`. If this is set, the GHA will upload the image to ECR ONLY WHEN it doesn't exist.
@@ -101,7 +101,7 @@ flowchart TD
     -->|n| login-docker
 
   build-image
-    --> should-push-image@{shape: diamond, label: "DOCKER_PUSH is set?"}
+    --> should-push-image@{shape: diamond, label: "PUSH is set?"}
 
   should-push-image
     -->|n| E
@@ -112,7 +112,7 @@ flowchart TD
     -->E
 
   check-image-exist-2
-    -->|y| should-force-push-image@{shape: diamond, label: "DOCKER_FORCE_PUSH is set?"}
+    -->|y| should-force-push-image@{shape: diamond, label: "FORCE_PUSH is set?"}
     -->|n| E
 
   should-force-push-image
@@ -122,7 +122,7 @@ flowchart TD
 Straightforward, eh?
 
 <ins>Footnotes</ins>:
-1. Logging in to docker.io is needed because the base docker image is usually there. If the base image comes from elsewhere, for example quay.io, we might need to login there too. Logging in to docker.io is done at both the runner level using the [post installation script]( https://github.com/pytorch-labs/pytorch-gha-infra/blob/main/runners/regions/us-east-1/scripts/linux_post_install.sh#L7) and at the workflow level as [a step](https://github.com/pytorch/test-infra/blob/main/.github/actions/calculate-docker-image/action.yml#L182) in the GHA. The credential is stored on AWS secrets manager that is accessible only by the runner. It's a read-only credential.
+1. Logging in to docker.io is needed because the base docker image is usually there. If the base image comes from elsewhere, for example quay.io, we might need to login there too but it's not implemented at the moment. Logging in to docker.io is done at both the runner level using the [post installation script]( https://github.com/pytorch-labs/pytorch-gha-infra/blob/main/runners/regions/us-east-1/scripts/linux_post_install.sh#L7) and at the workflow level as [a step](https://github.com/pytorch/test-infra/blob/main/.github/actions/calculate-docker-image/action.yml#L182) in the GHA. The credential is stored on AWS secrets manager that is accessible only by the runner. It's a read-only credential.
 
 ## How PyTorch CI uses calculate-docker-image
 
@@ -133,4 +133,4 @@ Straightforward, eh?
 ## Testing calculate-docker-image changes
 
 1. Push a non-fork PR to test-infra with the change, i.e. https://github.com/pytorch/test-infra/pull/6013
-2. Create a mock PR on PyTorch using the test branch to trigger the workflows there, i.e. https://github.com/pytorch/pytorch/pull/142177/commits/cc45015329fd579a9bbc4e75a5676fb66f17d604
+2. Create a test PR on PyTorch using the branch from step 1 to trigger the workflows there, i.e. https://github.com/pytorch/pytorch/pull/142177/commits/cc45015329fd579a9bbc4e75a5676fb66f17d604
