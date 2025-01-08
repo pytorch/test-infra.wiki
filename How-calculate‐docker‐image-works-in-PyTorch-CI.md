@@ -54,7 +54,7 @@ flowchart TD
       -->|n| wait((Wait up to 90 minutes#179;#8308;))
  
     wait
-      --> should-build-image-2@{shape: diamond, label: "Is is there yet?"}
+      --> should-build-image-2@{shape: diamond, label: "Is it there yet?"}
 
     should-build-image-2
       -->|y| E
