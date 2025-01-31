@@ -15,9 +15,11 @@ The list of all databases and tables on CH is at https://github.com/pytorch/test
 ### Get familiar with CH Cloud UX
 
 After logging in, you should see our Dev Infra CH service running there, let's go there.
+
 ![Screenshot 2024-12-20 at 10 53 10](https://github.com/user-attachments/assets/2dd3014b-986c-4255-aba2-f1a7db87fa18)
 
 The SQL console and the two databases `default` and `benchmark` are probably where you first want to go to. By selecting the database, you can start writing SQL queries there.
+
 ![Screenshot 2024-12-20 at 10 58 27](https://github.com/user-attachments/assets/e1e62d6d-7b19-4d39-86a1-29b00480142a)
 
 With read-only permission, you will only be able to write `SELECT` queries there. However, if you want to experiment with write queries such as CREATE TABLE, INSERT INTO, you can switch to the `fortesting` database which grants write permission to everyone.
@@ -51,6 +53,90 @@ When you happy with the query, you could:
 * Provide a pull request number as the input to run it.
 * The results can be exported to CSV.
 * Save the query and share it with other users.
+
+## Querying with Python and Jupyter
+
+The `clickhouse_connect` python module (`pip install clickhouse-connect`) provides a wrapper for
+connecting to and querying CH servers.
+
+Ask dev-infra team for the host/user/password secrets, and write them to a file like `clickhouse.env`,
+letting you later load them into the environment with the `dotenv` python module (`pip install python-dotenv`):
+
+```
+CLICKHOUSE_HOST=<hostname>.clickhouse.cloud
+CLICKHOUSE_USER=<username>
+CLICKHOUSE_PASSWORD=<password>
+```
+
+### Example notebook
+
+Here's an example notebook that uses a secrets file like `clickhouse.env` above.
+
+#### Set up the environment
+
+```python
+%pip install clickhouse-connect python-dotenv
+```
+
+```python
+import clickhouse_connect
+import logging
+import os
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger()
+logger.setLevel("INFO")
+```
+
+#### Read secrets as env vars from a file named `clickhouse.env`
+
+```python
+## The file should have lines like `CLICKHOUSE_USER=myuser`.
+from dotenv import load_dotenv
+load_dotenv("clickhouse.env");
+```
+
+#### Connect to the clickhouse server
+
+
+```python
+client = clickhouse_connect.get_client(
+    host=os.getenv("CLICKHOUSE_HOST"),
+    user=os.getenv("CLICKHOUSE_USER"),
+    password=os.getenv("CLICKHOUSE_PASSWORD"),
+    secure=True
+)
+```
+
+#### Example query: find the set of all labels on issues in a specific repo
+
+```python
+repo_name = 'pytorch/executorch'
+
+query = f"""
+SELECT DISTINCT arrayJoin(labels.name) AS label_name FROM issues
+WHERE
+    html_url ILIKE '%/{repo_name}%'
+LIMIT
+    10 OFFSET 0
+"""
+
+client.query(query).result_set
+```
+
+    [('module: llm',),
+     ('bug',),
+     ('actionable',),
+     ('partner: arm',),
+     ('triaged',),
+     ('module: runtime',),
+     ('module: build',),
+     ('enhancement',),
+     ('feature',),
+     ('module: quantization',)]
+
+
+
 
 ## More example queries
 
