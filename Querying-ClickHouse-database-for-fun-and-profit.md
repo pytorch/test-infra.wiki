@@ -170,3 +170,29 @@ order by
     -- Newest results first
     o.timestamp desc
 ```
+
+### Query the job duration
+
+```
+SELECT
+    day,
+    name,
+    AVG(duration) AS average_duration_per_day
+FROM
+    (
+        SELECT
+            toStartOfDay(wj.completed_at) AS day,
+            wj.name as name,
+            date_diff( 'minutes', wj.started_at, wj.completed_at) AS duration
+        FROM
+            workflow_job wj
+        WHERE
+            wj.completed_at >= subtractDays(now(), 30)
+            AND wj.conclusion = 'success'
+            AND wj.name like '%macos-py3-arm64-mps%test%'
+    )
+GROUP BY
+    day, name
+ORDER BY
+    day ASC
+```
