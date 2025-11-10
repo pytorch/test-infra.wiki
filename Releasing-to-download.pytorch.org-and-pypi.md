@@ -1,5 +1,3 @@
-# Releasing to download.pytorch.org and pypi
-
 If its the first time you are releasing you library using this workflow. Please contact ``MSL Infra PyTorch team`` for assistance.
 
 This document provides detailed information about the release workflows in the pytorch/test-infra repository that manage the distribution of PyTorch Ecosystem packages to download.pytorch.org and pypi
