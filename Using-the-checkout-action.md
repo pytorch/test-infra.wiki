@@ -73,7 +73,7 @@ A complete example for a step in a workflow is
 For some of our reusable workflows, we offer a simplified model to benefit from
 these checkout techniques.
 The supporting workflows and actions take a new option `checkout-mode`, 
-can be one of `normal` (behavior as upstream), `blobless` (use filter
+which can be one of `normal` (behavior as upstream), `blobless` (use filter
 `blob:none` for both the main repository and submodules), or `treeless` (use
 filter `tree:0` for both).
 
@@ -161,10 +161,16 @@ is part of the download, still allowing for `merge-base`, but not for tests on
 paths.
 
 > [!IMPORTANT]
-> In all of these cases, Git *will* download any data needed for future operations.
+> In all of these cases, Git *will* download any data needed for future checkout operations.
 > In other words, if one does a checkout of a different branch, Git will download
 > the corresponding information from that branch along with trees and blobs
 > necessary to construct the working directory.
+
+> [!WARNING]
+> However, Git does not know about branches that have not been fetched.
+> For that reason, branches that are needed, even as part of, for example, a
+> merge-base operation, must be included in the fetch operation in
+> single-branch mode.
 
 ### How we use it
 
@@ -174,9 +180,13 @@ It also supports single branch clones, but only for shallow clones, not when the
 entire history is included.
 
 To leverage the Git facilities described above, we fork the upstream action and
-add two new options to it: `single-branch`, if set to true, will do a single
-branch clone also for non-shallow clones;
-`submodules-filter` allows setting filters for submodules.
+add three new options to it: `submodules-filter` allows setting filters for
+submodules; `single-branch`, if set to true, will do a single branch clone also
+for non-shallow clones; `additional-fetch-refs` allows us to add further refs,
+e.g. branches, to fetch in a single-brach clone.
+The `additional-fetch-refs` option defaults to `refs/heads/main`, the most
+common merge target for pull request, but accepts an arbitrary number of
+additional refs to fetch.
 
 These options are direct additions to the upstream options.
 For reusable workflows, we simplify the use by introduction of a new option,
@@ -186,27 +196,148 @@ or `treeless` (use filter `tree:0` for both).
 
 ## How to update to a new upstream version
 
-The current version is based on version 6.0.1 of `actions/checkout` and was
-added to the `pytorch/test-infra` repository in
-[PR #7597](https://github.com/pytorch/test-infra/pull/7597).
-To update to a new upstream release, start from an updated copy of the upstream
-sources and cherry-pick the commits from that PR in order, adapting them
-individually as needed.
+The current version is based on version 6.0.1 of `actions/checkout`.
+To update to a new upstream release, we want to start from an updated copy of
+the upstream sources and add our changes on top, adapting them individually as
+needed.
 
-The commits are as follows:
+In practice that means the following.
 
-### Cleanup fork
+### Steps to update
+
+We will walk through the steps using the commandline. Of course it is possible
+to do this with other tools.
+
+Our starting point is a current checkout of the `test-infra` repo including the
+`main` branch, which will be the merge target, and the `update-checkout-action`
+branch, which contains all our changes as well as the old base version from
+upstream.
+
+Our goal here is to create a new branch with the new base version from upstream
+and our changes rebased on top of that leaving in place an updated version of
+the `update-checkout-action` branch for future updates as well as a dedicated
+branch for the current update that can be merged via a regular pull request.
+As this branch is temporary, its name is somewhat arbitrary, but here we choose
+`update-checkout-action-<version>`, where `<version>` is replaced by the version
+to which we are updating.
+
+#### 1. Make a new branch
+
+First we choose the version that we want to update to and create the new update
+branch from `origin/main`.
+
+```bash
+UPSTREAM_VERSION=v6.0.2
+UPDATE_BRANCH="update-checkout-action-${UPSTREAM_VERSION}"
+git switch -c ${UPDATE_BRANCH} origin/main
+```
+
+#### 2. Replace current action sources with new upstream version
+
+Next, we create the first commit in this branch with the new sources from
+upstream, completely replacing our current code.
+
+```bash
+cd .github/actions
+rm -rf ./checkout
+mkdir checkout
+cd checkout
+curl -L 'https://github.com/actions/checkout/archive/${UPSTREAM_VERSION}.tar.gz' | tar -xz --strip-components=1
+git add .
+UPSTREAM_COMMIT=$(curl -sS -L -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/actions/checkout/git/matching-refs/tags/${UPSTREAM_VERSION}" |jq -r '.[0].object.sha')
+git commit -m "Add ${UPSTREAM_VERSION} (https://github.com/actions/checkout/commit/${UPSTREAM_COMMIT}) of upstream actions/checkout action
+```
+
+#### 3. Add our changes
+
+Then, we add our changes by rebasing the `update-checkout-action` branch on top
+of the new base version.
+
+> [!IMPORTANT]
+> This is the most critical step as it requires careful adaptation of our
+> changes to the changed upstream sources.
+> Outright conflicts will lead to an interruption in the rebase operation and
+> give us a chance to make the most important changes at the right time.
+> However, make sure to check the final result of this operation
+> commit-by-commit regardless of conflicts to ensure proper porting.
+
+> [!NOTE]
+> You may also want to consult the upstream changelog and upstream version diff
+> to identify likely points that need adaptation.
+
+```bash
+git checkout update-checkout-action
+MERGE_BASE=$(git merge-base update-checkout-action ${UPDATE_BRANCH})
+BASE_COMMIT=$(git log --format="format:%H" $MERGE_BASE..update-checkout-action |tail -n 1)
+git rebase --onto ${UPDATE_BRANCH} ${BASE_COMMIT} update-checkout-action
+```
+
+#### 4. Update the update branch testing
+
+Now we switch back to the dedicated upstream branch, bring it to the updated
+state and perform compiling and testing.
+If everything works as expected, we can push our efforts.
+
+```bash
+git checkout ${UPDATE_BRANCH}
+git rebase update-checkout-action
+npm run build
+npm run test
+```
+
+At this point the tests should all pass.
+If this is the case, we can proceed; otherwise we need to fix any problems and
+update both branches accordingly.
+
+#### 5. Push update
+
+With all tests passing, we can add the final commit to the update branch and
+then push both branches.
+The branch that will be merged goes to our own fork, whereas the updated
+`update-checkout-action` branch goes into `test-infra`.
+
+```bash
+git add dist README.md
+git commit -m "Transpile"
+git push -u myfork ${UPDATE_BRANCH}
+git push origin update-checkout-action
+```
+
+#### 6. Open the PR
+
+We open the PR in the `test-infra` repo.
+
+> [!NOTE]
+> Make sure to open a PR for the `${UPDATE_BRANCH}`, but **not** for the
+> `update-checkout-action` branch, which should remain for future updates.
+
+Once the PR is merged, our update is done.
+
+### Update guidance per commit
+
+To help with the adaption of our changes, here follows a brief description of
+all the commits that make up the changes. They can be consulted to complete
+step 3 above.
+
+#### Cleanup fork
 This removes parts of the upstream sources that are not applicable, such as their contributions guide, and adapts the remainder of the code to the different directory layout dictated by the integration of several actions and other parts in the single `test-infra` repository.
 
-### Add submodules filter
+#### Add submodules filter
 This commit adds the `submodules-filter` option, allowing for filtering also in submodules.
 
-### Add single-branch fetch option
+#### Add single-branch fetch option
 This commit adds the `single-branch` option, allowing for single-branch clones even in the case of non-shallow clones.
 
-### Transpile
+#### Add additional fetch refs to input settings
+This commit adds the `additional-fetch-refs` option, which is essential when
+history operations with other branches than the checkout branch are needed.
+
+#### Update README.md
+This commit updates the README.md file with the information specific to this fork.
+
+#### Transpile
 This commit adds the changes from the previous commits to the `dist/index.js` file and updates this `README.md` file with the documentation for the new options.
 It should be created using the `npm run build` command in the checkout directory.
-
-### Update README.md
-This commit updates the README.md file with the information specific to this fork.
+> [!IMPORTANT]
+> This commit should only be present in the `${UPDATE_BRANCH}` branch, but not
+> in the `update-checkout-action` branch.
