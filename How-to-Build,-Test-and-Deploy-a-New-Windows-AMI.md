@@ -1,6 +1,5 @@
-# How to Deploy a New Windows AMI
-                                                                                
-  Overview                                                        
+                                                                           
+  ## Overview                                                        
 
   Windows CI runners use custom AMIs (Amazon Machine Images) that are built on  
   the LF account and shared across both the PyTorch and LF AWS accounts. The
