@@ -45,6 +45,12 @@ If your library is not [ABI Stable](https://docs.pytorch.org/cppdocs/stable.html
     * The wheels will become accessible at [https://download.pytorch.org/whl/test/](https://download.pytorch.org/whl/test/)
     * Note: If you cherry-pick PRs onto the release branch, you will need to add a new RC tag to update the uploaded wheels.
 
+### Test the generated RC wheels
+
+
+* Check that all workflows were successful on the [PyTorch HUD](https://hud.pytorch.org/hud/meta-pytorch/torchcodec/release%2F0.11/1?per_page=50)
+* Run a validation workflow (ex. https://github.com/pytorch/ao/blob/main/.github/workflows/validate-binaries.yml)
+
 
 ### Update test-infra release version
 
