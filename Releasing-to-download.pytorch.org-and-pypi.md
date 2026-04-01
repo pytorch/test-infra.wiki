@@ -35,7 +35,7 @@ Release workflow: This workflow handles the publication of PyTorch packages to t
 Requirement enable pypi promotion configure Trusted publisher for your project, with following settings: https://docs.pypi.org/trusted-publishers/
 Repository: [pytorch/test-infra](https://github.com/pytorch/test-infra)
 Workflow: release-pypi.yml
-Environment name: promote-env
+Environment name: pytorchbot-env
 
 To Perform the release of Ecosystem library to pypi follow these steps:
 1. Create and Land PR increasing version number of package as well as specifying builds that need to be promoted, for example: https://github.com/pytorch/test-infra/pull/7360
