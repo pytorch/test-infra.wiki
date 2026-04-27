@@ -57,7 +57,7 @@ If your library is not [ABI Stable](https://docs.pytorch.org/cppdocs/stable.html
 
 
 * Create a PR in test-infra that updates the version corresponding to your library in  [release_versions.sh](https://github.com/pytorch/test-infra/blob/2c44cc188c8a6855bad49b87d11cca67e147c2d9/release/release_versions.sh) 
-* Merge PR once approved
+* Merge PR before starting dry-runs
 
 
 ### Dry-run download.pytorch.org Upload
