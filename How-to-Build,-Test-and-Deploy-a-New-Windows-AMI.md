@@ -92,5 +92,5 @@
                                                                                 
   Once testing is successful:                                                   
                                                                   
-  1. Land the https://github.com/pytorch/ci-infra/pull/413 and deploy it.       
+  1. Land the https://github.com/pytorch/ci-infra/pull/413 and deploy it using https://github.com/pytorch/ci-infra/actions/workflows/ali-deploy-prod.yml.       
   2. Land the https://github.com/meta-pytorch/pytorch-gha-infra/pull/1027 and deploy it.
